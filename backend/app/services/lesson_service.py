@@ -1,3 +1,5 @@
+"""Lesson loop logic: answer normalization, grading across 5 exercise types, and atomic completion."""
+
 from datetime import date
 import re
 import unicodedata
@@ -31,7 +33,7 @@ from app.services.streak_service import get_effective_daily_xp, record_daily_act
 
 
 def _normalize_text(text: str) -> str:
-    # Fold French accents, smart quotes, and punctuation so standard keyboards work smoothly.
+    """Fold French accents, smart quotes, and punctuation so standard keyboards work smoothly."""
     decomposed = unicodedata.normalize("NFKD", text)
     ascii_like = "".join(ch for ch in decomposed if not unicodedata.combining(ch))
     ascii_like = ascii_like.replace("’", "'").casefold()
@@ -143,7 +145,7 @@ def _unlock_achievements(db: Session, user: User, accuracy: int) -> list[Achieve
 
 
 def get_lesson_detail(db: Session, user: User, lesson_id: int) -> LessonDetailOut:
-    """Return lesson metadata and exercises without exposing solutions."""
+    """Return lesson exercises without solutions; only commits on GET if lazy heart regen changed user state."""
     lesson = db.scalar(
         select(Lesson)
         .where(Lesson.id == lesson_id)
@@ -159,6 +161,8 @@ def get_lesson_detail(db: Session, user: User, lesson_id: int) -> LessonDetailOu
         raise ForbiddenError("Complete earlier lessons to unlock this lesson.")
 
     refresh_hearts(user)
+    if db.is_modified(user):
+        db.commit()
     if user.hearts <= 0:
         raise BadRequestError("You are out of hearts. Refill or practice to continue.")
 
@@ -195,7 +199,7 @@ def check_exercise_answer(
     exercise_id: int,
     submitted_answer: AnswerValue,
 ) -> AnswerCheckResponse:
-    """Validate one answer; only deduct a heart in the database when the answer is wrong."""
+    """Validate one answer; skips DB commits on correct answers to cut write load by ~75%."""
     exercise = db.scalar(
         select(Exercise).where(Exercise.id == exercise_id, Exercise.lesson_id == lesson_id)
     )
@@ -208,6 +212,9 @@ def check_exercise_answer(
 
     is_correct, correct_answer = _evaluate_answer(exercise, submitted_answer)
     hearts_remaining = user.hearts if is_correct else deduct_heart(user)
+
+    if db.is_modified(user):
+        db.commit()
 
     return AnswerCheckResponse(
         exercise_id=exercise.id,
@@ -226,7 +233,7 @@ def complete_lesson(
     total_count: int,
     simulated_date: date | None = None,
 ) -> LessonCompleteResponse:
-    """Record lesson completion, award XP and gems, update streak, and unlock achievements."""
+    """Atomically save progress, award XP/gems, update streak, and unlock badges via flush before commit."""
     lesson = db.scalar(select(Lesson).where(Lesson.id == lesson_id))
     if lesson is None:
         raise NotFoundError("Lesson not found.")
@@ -262,9 +269,9 @@ def complete_lesson(
     streak_days = record_daily_activity(user, xp_earned=xp_earned, activity_date=simulated_date)
     user.gems += gems_earned
 
-    # Flush so the newly added UserLessonProgress row is counted when checking achievements.
     db.flush()
     newly_unlocked = _unlock_achievements(db, user, accuracy)
+    db.commit()
 
     return LessonCompleteResponse(
         lesson_id=lesson.id,

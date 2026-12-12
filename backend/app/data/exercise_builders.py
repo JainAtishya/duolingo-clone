@@ -1,4 +1,26 @@
+"""Factory helpers enforcing consistent JSON payload/answer shapes across all 5 exercise types."""
+
 from typing import Any
+
+
+def _choice_exercise(
+    exercise_type: str,
+    instruction: str,
+    prompt: str,
+    correct: str,
+    choices: list[str],
+    audio: str | None = None,
+    hint: str | None = None,
+) -> dict[str, Any]:
+    return {
+        "exercise_type": exercise_type,
+        "instruction": instruction,
+        "prompt": prompt,
+        "audio_text": audio,
+        "hint": hint,
+        "payload_json": {"choices": choices},
+        "answer_json": {"correct": correct},
+    }
 
 
 def mcq(
@@ -8,15 +30,15 @@ def mcq(
     audio: str | None = None,
     hint: str | None = None,
 ) -> dict[str, Any]:
-    return {
-        "exercise_type": "multiple_choice",
-        "instruction": "Select the correct translation",
-        "prompt": prompt,
-        "audio_text": audio,
-        "hint": hint,
-        "payload_json": {"choices": choices},
-        "answer_json": {"correct": correct},
-    }
+    return _choice_exercise(
+        "multiple_choice",
+        "Select the correct translation",
+        prompt,
+        correct,
+        choices,
+        audio=audio,
+        hint=hint,
+    )
 
 
 def blank(
@@ -26,15 +48,15 @@ def blank(
     audio: str | None = None,
     hint: str | None = None,
 ) -> dict[str, Any]:
-    return {
-        "exercise_type": "fill_blank",
-        "instruction": "Fill in the blank",
-        "prompt": prompt,
-        "audio_text": audio,
-        "hint": hint,
-        "payload_json": {"choices": choices},
-        "answer_json": {"correct": correct},
-    }
+    return _choice_exercise(
+        "fill_blank",
+        "Fill in the blank",
+        prompt,
+        correct,
+        choices,
+        audio=audio,
+        hint=hint,
+    )
 
 
 def bank(

@@ -1,3 +1,5 @@
+"""Lazy timestamp-based heart regeneration, deduction, and gem/practice refills."""
+
 from datetime import datetime, timedelta, timezone
 
 from app.config import settings
@@ -6,14 +8,14 @@ from app.models import User
 
 
 def _ensure_utc(dt: datetime) -> datetime:
-    # SQLite returns naive datetimes even for timezone-aware columns.
+    """Normalize SQLite's naive datetimes to UTC so timestamp math never raises TypeError."""
     if dt.tzinfo is None:
         return dt.replace(tzinfo=timezone.utc)
     return dt.astimezone(timezone.utc)
 
 
 def refresh_hearts(user: User, now: datetime | None = None) -> int | None:
-    """Apply lazy time-based heart regeneration and return seconds until next heart."""
+    """Apply lazy O(1) heart regeneration without cron jobs, advancing updated_at in exact steps to keep partial time."""
     current_now = _ensure_utc(now) if now else datetime.now(timezone.utc)
     if user.hearts >= settings.max_hearts:
         return None
@@ -28,7 +30,6 @@ def refresh_hearts(user: User, now: datetime | None = None) -> int | None:
         if user.hearts >= settings.max_hearts:
             user.hearts_updated_at = current_now
             return None
-        # Advance by exact multiples so partial time toward the next heart is preserved.
         updated_at = updated_at + timedelta(seconds=recovered * regen_seconds)
         user.hearts_updated_at = updated_at
 

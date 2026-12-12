@@ -1,3 +1,5 @@
+"""Learner profile assembly and account action use-cases."""
+
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -14,11 +16,9 @@ from app.services.streak_service import (
 
 
 def build_user_profile(db: Session, user: User) -> UserProfileOut:
-    """Assemble live learner stats while lazily applying any earned heart regeneration."""
-    prev_hearts = user.hearts
+    """Assemble live learner stats and only commit on GET if lazy heart regeneration modified user state."""
     next_heart_in_seconds = refresh_hearts(user)
-    # Only write on GET if lazy regeneration restored a heart, avoiding unnecessary DB commits on reads.
-    if user.hearts != prev_hearts:
+    if db.is_modified(user):
         db.commit()
 
     completed_lessons_count = (

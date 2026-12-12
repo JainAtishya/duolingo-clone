@@ -1,3 +1,5 @@
+"""Seed curriculum data for the secondary German course to demonstrate multi-course switching."""
+
 from typing import Any
 
 from app.data.exercise_builders import bank, blank, match, mcq, type_answer

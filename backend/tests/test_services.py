@@ -1,3 +1,5 @@
+"""Unit tests verifying heart regeneration, streak rules, skill unlocking, and all 5 exercise graders."""
+
 from datetime import date, datetime, timedelta, timezone
 
 import pytest
@@ -174,12 +176,10 @@ def test_learning_path_unlock_progression(db_session: Session) -> None:
     assert is_lesson_unlocked(db_session, user, lesson_3.id) is False
 
     complete_lesson(db_session, user, lesson_1.id, correct_count=5, total_count=5)
-    db_session.commit()
     assert is_lesson_unlocked(db_session, user, lesson_2.id) is True
     assert is_lesson_unlocked(db_session, user, lesson_3.id) is False
 
     complete_lesson(db_session, user, lesson_2.id, correct_count=5, total_count=5)
-    db_session.commit()
     path_after = get_learning_path(db_session, user)
     assert path_after.units[0].skills[0].status == "completed"
     assert path_after.units[0].skills[0].crowns == 1
@@ -210,12 +210,10 @@ def test_lesson_loop_all_exercise_types_and_replay(db_session: Session) -> None:
     assert wrong.hearts_remaining == 4
 
     first = complete_lesson(db_session, user, lesson_1.id, correct_count=5, total_count=5)
-    db_session.commit()
     assert first.xp_earned == 15
     assert first.gems_earned == 10
     assert {a.code for a in first.newly_unlocked_achievements} == {"first_lesson", "perfect_lesson"}
 
     replay = complete_lesson(db_session, user, lesson_1.id, correct_count=5, total_count=5)
-    db_session.commit()
     assert replay.xp_earned == 7
     assert replay.newly_unlocked_achievements == []

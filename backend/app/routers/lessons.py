@@ -1,3 +1,5 @@
+"""HTTP endpoints for loading lessons, checking answers, and completing lessons."""
+
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
@@ -26,11 +28,7 @@ def read_lesson(
     db: Session = Depends(get_db),
     user: User = Depends(get_current_user),
 ) -> LessonDetailOut:
-    prev_hearts = user.hearts
-    detail = get_lesson_detail(db, user, lesson_id)
-    if user.hearts != prev_hearts:
-        db.commit()
-    return detail
+    return get_lesson_detail(db, user, lesson_id)
 
 
 @router.post("/{lesson_id}/check", response_model=AnswerCheckResponse)
@@ -40,18 +38,13 @@ def check_answer(
     db: Session = Depends(get_db),
     user: User = Depends(get_current_user),
 ) -> AnswerCheckResponse:
-    prev_hearts = user.hearts
-    result = check_exercise_answer(
+    return check_exercise_answer(
         db,
         user,
         lesson_id,
         body.exercise_id,
         body.answer,
     )
-    # Skip DB writes when the user answers correctly and hearts didn't change.
-    if user.hearts != prev_hearts:
-        db.commit()
-    return result
 
 
 @router.post("/{lesson_id}/complete", response_model=LessonCompleteResponse)
@@ -61,7 +54,7 @@ def finish_lesson(
     db: Session = Depends(get_db),
     user: User = Depends(get_current_user),
 ) -> LessonCompleteResponse:
-    result = complete_lesson(
+    return complete_lesson(
         db,
         user,
         lesson_id,
@@ -69,5 +62,3 @@ def finish_lesson(
         body.total_count,
         simulated_date=body.simulated_date,
     )
-    db.commit()
-    return result

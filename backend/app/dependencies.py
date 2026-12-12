@@ -1,3 +1,5 @@
+"""Shared FastAPI dependencies for resolving the active learner per request."""
+
 from fastapi import Depends
 from sqlalchemy.orm import Session
 

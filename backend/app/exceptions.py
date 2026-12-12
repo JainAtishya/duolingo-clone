@@ -1,3 +1,5 @@
+"""Domain exception hierarchy translated into uniform JSON HTTP errors by main.py."""
+
 class AppError(Exception):
     """Base domain exception mapped to a consistent HTTP JSON error response."""
 

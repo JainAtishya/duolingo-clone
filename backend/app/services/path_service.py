@@ -1,3 +1,5 @@
+"""Learning path builder deriving skill lock/unlock states and progress rings dynamically."""
+
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
@@ -24,11 +26,10 @@ def _select_active_course(courses: list[Course], active_course_id: int | None) -
 
 
 def get_learning_path(db: Session, user: User) -> LearningPathOut:
-    """Build the full unit -> skill -> lesson tree with lock states for the learner."""
+    """Build the unit -> skill -> lesson tree in 3 eager queries via selectinload to prevent N+1 loops."""
     courses = list(db.scalars(select(Course).where(Course.is_active.is_(True)).order_by(Course.id)))
     active_course = _select_active_course(courses, user.active_course_id)
 
-    # Eager-load skills and lessons in 3 flat queries instead of N+1 queries inside loops.
     units = list(
         db.scalars(
             select(Unit)

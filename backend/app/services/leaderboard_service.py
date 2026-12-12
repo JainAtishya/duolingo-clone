@@ -1,3 +1,5 @@
+"""Leaderboard ranking and achievement badge queries."""
+
 from sqlalchemy import and_, func, or_, select
 from sqlalchemy.orm import Session
 
@@ -7,8 +9,7 @@ from app.services.streak_service import get_effective_streak
 
 
 def get_leaderboard(db: Session, current_user: User, limit: int = 20) -> LeaderboardOut:
-    """Return top learners ranked by XP and resolve the active learner's exact rank."""
-    # Tie-break by id for deterministic ranks; at multi-million scale this moves to Redis Sorted Sets.
+    """Rank learners by indexed XP with deterministic id tie-breaks; swaps cleanly to Redis Sorted Sets at scale."""
     top_users = list(
         db.scalars(
             select(User)

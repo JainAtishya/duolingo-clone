@@ -1,3 +1,5 @@
+"""Seed definitions for unlockable achievements and leaderboard competitors."""
+
 from typing import Any
 
 ACHIEVEMENTS_DATA: list[dict[str, str]] = [

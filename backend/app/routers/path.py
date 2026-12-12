@@ -1,3 +1,5 @@
+"""HTTP endpoint exposing the learner's progressive unit -> skill -> lesson tree."""
+
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 

@@ -1,3 +1,5 @@
+"""FastAPI entrypoint wiring startup DB seeding, CORS middleware, error handlers, and routers."""
+
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
@@ -5,7 +7,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from app import models  # noqa: F401 - Ensure ORM tables register on Base.metadata before create_all.
+from app import models
 from app.config import settings
 from app.database import Base, SessionLocal, engine
 from app.exceptions import AppError
@@ -33,15 +35,15 @@ app.add_middleware(
 )
 
 
-# Translate service-layer AppError exceptions globally so routers stay free of try/except boilerplate.
 @app.exception_handler(AppError)
 def handle_app_error(_request: Request, exc: AppError) -> JSONResponse:
+    """Translate service-layer AppError exceptions globally so routers stay free of try/except."""
     return JSONResponse(status_code=exc.status_code, content={"detail": exc.detail})
 
 
-# Defined async because it touches no blocking SQLite/disk I/O and can run on the main event loop.
 @app.get("/health", tags=["health"])
 async def health_check() -> dict[str, str]:
+    """Run directly on the event loop since health checks perform no blocking SQLite I/O."""
     return {"status": "ok"}
 
 

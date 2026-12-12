@@ -1,3 +1,5 @@
+"""HTTP endpoints for learner profile, daily XP goals, heart refills, streak testing, and course switching."""
+
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 

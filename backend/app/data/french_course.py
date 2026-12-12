@@ -1,3 +1,5 @@
+"""Seed curriculum data for the primary French course (3 units, 6 skills, 12 lessons)."""
+
 from typing import Any
 
 from app.data.exercise_builders import bank, blank, match, mcq, type_answer

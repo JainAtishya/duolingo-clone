@@ -1,4 +1,5 @@
-# Keep API schemas flat and separate from ORM models so internal columns like answer_json never leak.
+"""Flat Pydantic API contracts kept separate from ORM models so internal columns like answer_json never leak."""
+
 from datetime import date, datetime
 from typing import Any, Literal
 
@@ -106,6 +107,8 @@ class LearningPathOut(BaseModel):
 
 
 class ExerciseOut(BaseModel):
+    """Public exercise payload excluding answer_json so solutions are never sent to the browser."""
+
     id: int
     order_index: int
     exercise_type: ExerciseType
@@ -113,7 +116,6 @@ class ExerciseOut(BaseModel):
     prompt: str
     audio_text: str | None = None
     hint: str | None = None
-    # Intentionally excludes answer_json so solutions never leak to the client.
     payload: dict[str, Any]
 
 
@@ -141,8 +143,9 @@ class AnswerCheckResponse(BaseModel):
     out_of_hearts: bool
 
 
-# Lightweight completion summary; strict anti-cheat can later swap in a server-side lesson_sessions table.
 class LessonCompleteRequest(BaseModel):
+    """Lightweight summary payload; strict anti-cheat can later swap in a server-side lesson_sessions table."""
+
     correct_count: int = Field(ge=0)
     total_count: int = Field(gt=0)
     simulated_date: date | None = None

@@ -1,8 +1,9 @@
+"""Application configuration and centralized gamification constants."""
+
 from dataclasses import dataclass
 import os
 from pathlib import Path
 
-# Anchor SQLite path to backend/ so it doesn't depend on where uvicorn is started from.
 BASE_DIR = Path(__file__).resolve().parent.parent
 DEFAULT_DB_URL = f"sqlite:///{(BASE_DIR / 'duolingo.db').as_posix()}"
 
@@ -13,7 +14,7 @@ def _parse_cors_origins(raw: str) -> tuple[str, ...]:
 
 @dataclass(frozen=True)
 class Settings:
-    """Centralized application configuration and gamification rules."""
+    """Immutable app config; BASE_DIR anchors SQLite paths so CWD never creates duplicate DBs."""
 
     app_name: str = "Duolingo Clone API"
     database_url: str = os.getenv("DATABASE_URL", DEFAULT_DB_URL)

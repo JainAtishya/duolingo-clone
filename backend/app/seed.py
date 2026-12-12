@@ -1,3 +1,5 @@
+"""Idempotent database seeder populating initial courses, starter learner state, and leaderboard peers."""
+
 from datetime import datetime, timezone
 from typing import Any
 
@@ -93,7 +95,6 @@ def seed_database(db: Session) -> None:
         db.add(ach)
         achievements_by_code[ach.code] = ach
 
-    # Flush so courses and achievements receive primary keys before linking the default learner.
     db.flush()
 
     now_utc = datetime.now(timezone.utc)
@@ -133,7 +134,6 @@ def seed_database(db: Session) -> None:
 
     db.flush()
 
-    # Give the default learner Skill 1 completed (2/2) and Skill 2 halfway (1/2) on first boot.
     for lesson, score in zip(french_lessons[:3], [100, 80, 100]):
         db.add(
             UserLessonProgress(

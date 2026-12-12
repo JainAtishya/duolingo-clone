@@ -1,3 +1,5 @@
+"""Daily XP goal and streak business rules with lazy calendar-date resets."""
+
 from datetime import date, datetime, timedelta, timezone
 
 from app.models import User
@@ -31,7 +33,7 @@ def record_daily_activity(
     xp_earned: int,
     activity_date: date | None = None,
 ) -> int:
-    """Award XP, update today's daily goal counter, and update the daily streak."""
+    """Award XP, update today's goal, and update streaks while guarding against real dates after simulated future dates."""
     current_day = activity_date or _utc_today()
     safe_xp = max(0, xp_earned)
     user.xp += safe_xp
@@ -42,7 +44,6 @@ def record_daily_activity(
         user.daily_xp_today = safe_xp
         user.daily_xp_date = current_day
 
-    # Guard against real-date completions arriving after a future date was simulated in testing.
     if user.last_activity_date is not None and current_day < user.last_activity_date:
         return user.streak_days
 

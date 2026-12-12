@@ -1,3 +1,5 @@
+"""HTTP integration tests overriding get_db with a per-test temp SQLite file instead of dev duolingo.db."""
+
 from pathlib import Path
 
 from fastapi.testclient import TestClient
@@ -12,7 +14,7 @@ from app.seed import seed_database
 
 @pytest.fixture
 def client(tmp_path: Path) -> TestClient:
-    # Use a temporary file DB per test instead of :memory: so FastAPI's worker threads share one SQLite state cleanly.
+    """Use a temp file DB so worker threads share one SQLite state and override get_db cleanly."""
     db_path = (tmp_path / "test_api.db").as_posix()
     test_engine = create_engine(f"sqlite:///{db_path}", connect_args={"check_same_thread": False})
 
@@ -35,7 +37,6 @@ def client(tmp_path: Path) -> TestClient:
         finally:
             db.close()
 
-    # Override FastAPI's DB dependency so HTTP tests never mutate the local dev duolingo.db file.
     app.dependency_overrides[get_db] = _override_get_db
     try:
         yield TestClient(app)

@@ -1,3 +1,5 @@
+"""HTTP endpoints for XP rankings and learner achievement status."""
+
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
@@ -12,11 +14,11 @@ router = APIRouter(prefix="/api", tags=["leaderboard"])
 
 @router.get("/leaderboard", response_model=LeaderboardOut)
 def read_leaderboard(
-    # Bound page size to protect memory and query latency from unbounded client requests.
     limit: int = Query(default=20, ge=1, le=100),
     db: Session = Depends(get_db),
     user: User = Depends(get_current_user),
 ) -> LeaderboardOut:
+    """Bound page size to protect memory and query latency from unbounded client requests."""
     return get_leaderboard(db, user, limit=limit)
 
 
