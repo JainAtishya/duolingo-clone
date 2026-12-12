@@ -5,6 +5,7 @@ from sqlalchemy import create_engine, event
 from sqlalchemy.orm import Session
 
 from app.database import Base
+from app.exceptions import BadRequestError, ForbiddenError
 from app.models import Achievement, Course, Exercise, Lesson, Skill, Unit, User
 from app.services.hearts_service import deduct_heart, refill_hearts, refresh_hearts
 from app.services.lesson_service import check_exercise_answer, complete_lesson, get_lesson_detail
@@ -128,7 +129,7 @@ def test_heart_deduction_and_refill_rules() -> None:
     assert deduct_heart(user, now=t0) == 0
     assert deduct_heart(user, now=t0) == 0
 
-    with pytest.raises(ValueError, match="Not enough gems"):
+    with pytest.raises(BadRequestError, match="Not enough gems"):
         refill_hearts(user, method="gems", now=t0)
 
     refill_hearts(user, method="practice", now=t0)
@@ -189,7 +190,7 @@ def test_learning_path_unlock_progression(db_session: Session) -> None:
 def test_lesson_loop_all_exercise_types_and_replay(db_session: Session) -> None:
     user, lesson_1, _, lesson_3 = _seed_sample_course(db_session)
 
-    with pytest.raises(PermissionError):
+    with pytest.raises(ForbiddenError):
         get_lesson_detail(db_session, user, lesson_3.id)
 
     detail = get_lesson_detail(db_session, user, lesson_1.id)

@@ -1,3 +1,4 @@
+# Keep all 9 cohesive tables in one flat module to avoid circular imports across User, Course, and Progress.
 from datetime import date, datetime, timezone
 from typing import Any
 
@@ -60,6 +61,7 @@ class Skill(Base):
     order_index: Mapped[int] = mapped_column(Integer)
 
     unit: Mapped["Unit"] = relationship(back_populates="skills")
+    # Derived lesson counts and completion state live in UserLessonProgress to prevent data drift.
     lessons: Mapped[list["Lesson"]] = relationship(
         back_populates="skill",
         order_by="Lesson.lesson_number",
@@ -111,11 +113,13 @@ class User(Base):
     username: Mapped[str] = mapped_column(String(50), unique=True, index=True)
     display_name: Mapped[str] = mapped_column(String(80))
     avatar_color: Mapped[str] = mapped_column(String(20), default="#58CC02")
+    # SET NULL preserves learner accounts and XP if a course is ever retired.
     active_course_id: Mapped[int | None] = mapped_column(
         ForeignKey("courses.id", ondelete="SET NULL"),
         nullable=True,
     )
 
+    # Indexed for fast ORDER BY xp DESC leaderboard queries.
     xp: Mapped[int] = mapped_column(Integer, default=0, index=True)
     gems: Mapped[int] = mapped_column(Integer, default=100)
     hearts: Mapped[int] = mapped_column(Integer, default=5)
@@ -143,6 +147,7 @@ class User(Base):
 
 class UserLessonProgress(Base):
     __tablename__ = "user_lesson_progress"
+    # Upsert 1 row per (user, lesson) on replay instead of append-only logs to keep path reads fast.
     __table_args__ = (UniqueConstraint("user_id", "lesson_id", name="uq_user_lesson"),)
 
     id: Mapped[int] = mapped_column(primary_key=True)

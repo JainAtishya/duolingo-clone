@@ -1,6 +1,7 @@
 from datetime import datetime, timedelta, timezone
 
 from app.config import settings
+from app.exceptions import BadRequestError
 from app.models import User
 
 
@@ -57,12 +58,12 @@ def refill_hearts(user: User, method: str, now: datetime | None = None) -> int |
     refresh_hearts(user, now=current_now)
 
     if user.hearts >= settings.max_hearts:
-        raise ValueError("Hearts are already full.")
+        raise BadRequestError("Hearts are already full.")
 
     if method == "gems":
         cost = settings.heart_refill_gem_cost
         if user.gems < cost:
-            raise ValueError(f"Not enough gems. Need {cost} gems to refill hearts.")
+            raise BadRequestError(f"Not enough gems. Need {cost} gems to refill hearts.")
         user.gems -= cost
         user.hearts = settings.max_hearts
         user.hearts_updated_at = current_now
@@ -75,4 +76,4 @@ def refill_hearts(user: User, method: str, now: datetime | None = None) -> int |
             return None
         return refresh_hearts(user, now=current_now)
 
-    raise ValueError(f"Unsupported refill method: {method}")
+    raise BadRequestError(f"Unsupported refill method: {method}")

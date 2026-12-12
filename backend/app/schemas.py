@@ -1,3 +1,4 @@
+# Keep API schemas flat and separate from ORM models so internal columns like answer_json never leak.
 from datetime import date, datetime
 from typing import Any, Literal
 
@@ -140,6 +141,7 @@ class AnswerCheckResponse(BaseModel):
     out_of_hearts: bool
 
 
+# Lightweight completion summary; strict anti-cheat can later swap in a server-side lesson_sessions table.
 class LessonCompleteRequest(BaseModel):
     correct_count: int = Field(ge=0)
     total_count: int = Field(gt=0)

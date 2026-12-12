@@ -5,6 +5,7 @@ import unicodedata
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
 
+from app.exceptions import BadRequestError, ForbiddenError, NotFoundError
 from app.models import (
     Achievement,
     Exercise,
@@ -87,7 +88,7 @@ def _evaluate_answer(exercise: Exercise, submitted: AnswerValue) -> tuple[bool, 
         )
         return is_correct, pairs
 
-    raise ValueError(f"Unsupported exercise type: {ex_type}")
+    raise BadRequestError(f"Unsupported exercise type: {ex_type}")
 
 
 def _unlock_achievements(db: Session, user: User, accuracy: int) -> list[AchievementOut]:
@@ -152,14 +153,14 @@ def get_lesson_detail(db: Session, user: User, lesson_id: int) -> LessonDetailOu
         )
     )
     if lesson is None:
-        raise LookupError("Lesson not found.")
+        raise NotFoundError("Lesson not found.")
 
     if not is_lesson_unlocked(db, user, lesson_id):
-        raise PermissionError("Complete earlier lessons to unlock this lesson.")
+        raise ForbiddenError("Complete earlier lessons to unlock this lesson.")
 
     refresh_hearts(user)
     if user.hearts <= 0:
-        raise ValueError("You are out of hearts. Refill or practice to continue.")
+        raise BadRequestError("You are out of hearts. Refill or practice to continue.")
 
     exercises = [
         ExerciseOut(
@@ -199,11 +200,11 @@ def check_exercise_answer(
         select(Exercise).where(Exercise.id == exercise_id, Exercise.lesson_id == lesson_id)
     )
     if exercise is None:
-        raise LookupError("Exercise not found in this lesson.")
+        raise NotFoundError("Exercise not found in this lesson.")
 
     refresh_hearts(user)
     if user.hearts <= 0:
-        raise ValueError("You are out of hearts.")
+        raise BadRequestError("You are out of hearts.")
 
     is_correct, correct_answer = _evaluate_answer(exercise, submitted_answer)
     hearts_remaining = user.hearts if is_correct else deduct_heart(user)
@@ -228,14 +229,14 @@ def complete_lesson(
     """Record lesson completion, award XP and gems, update streak, and unlock achievements."""
     lesson = db.scalar(select(Lesson).where(Lesson.id == lesson_id))
     if lesson is None:
-        raise LookupError("Lesson not found.")
+        raise NotFoundError("Lesson not found.")
 
     if not is_lesson_unlocked(db, user, lesson_id):
-        raise PermissionError("Complete earlier lessons before completing this lesson.")
+        raise ForbiddenError("Complete earlier lessons before completing this lesson.")
 
     refresh_hearts(user)
     if user.hearts <= 0:
-        raise ValueError("Cannot complete a lesson with 0 hearts remaining.")
+        raise BadRequestError("Cannot complete a lesson with 0 hearts remaining.")
 
     clamped_correct = min(correct_count, total_count)
     accuracy = min(100, round((clamped_correct / total_count) * 100))

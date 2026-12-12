@@ -1,6 +1,7 @@
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
+from app.exceptions import NotFoundError
 from app.models import Course, Skill, Unit, User, UserLessonProgress
 from app.schemas import (
     CourseSummaryOut,
@@ -14,7 +15,7 @@ from app.schemas import (
 
 def _select_active_course(courses: list[Course], active_course_id: int | None) -> Course:
     if not courses:
-        raise ValueError("No active courses found.")
+        raise NotFoundError("No active courses found.")
 
     for course in courses:
         if course.id == active_course_id:
