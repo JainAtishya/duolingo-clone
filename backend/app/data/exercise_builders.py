@@ -1,0 +1,91 @@
+from typing import Any
+
+
+def mcq(
+    prompt: str,
+    correct: str,
+    choices: list[str],
+    audio: str | None = None,
+    hint: str | None = None,
+) -> dict[str, Any]:
+    return {
+        "exercise_type": "multiple_choice",
+        "instruction": "Select the correct translation",
+        "prompt": prompt,
+        "audio_text": audio,
+        "hint": hint,
+        "payload_json": {"choices": choices},
+        "answer_json": {"correct": correct},
+    }
+
+
+def blank(
+    prompt: str,
+    correct: str,
+    choices: list[str],
+    audio: str | None = None,
+    hint: str | None = None,
+) -> dict[str, Any]:
+    return {
+        "exercise_type": "fill_blank",
+        "instruction": "Fill in the blank",
+        "prompt": prompt,
+        "audio_text": audio,
+        "hint": hint,
+        "payload_json": {"choices": choices},
+        "answer_json": {"correct": correct},
+    }
+
+
+def bank(
+    prompt: str,
+    correct_words: list[str],
+    word_bank: list[str],
+    audio: str | None = None,
+    hint: str | None = None,
+) -> dict[str, Any]:
+    return {
+        "exercise_type": "word_bank",
+        "instruction": "Tap the words to translate",
+        "prompt": prompt,
+        "audio_text": audio,
+        "hint": hint,
+        "payload_json": {"words": word_bank},
+        "answer_json": {"correct": correct_words},
+    }
+
+
+def match(
+    pairs: dict[str, str],
+    right_order: list[str],
+    prompt: str = "Tap matching pairs",
+) -> dict[str, Any]:
+    return {
+        "exercise_type": "match_pairs",
+        "instruction": "Match each word with its meaning",
+        "prompt": prompt,
+        "audio_text": None,
+        "hint": None,
+        "payload_json": {
+            "left_items": list(pairs.keys()),
+            "right_items": right_order,
+        },
+        "answer_json": {"pairs": pairs},
+    }
+
+
+def type_answer(
+    prompt: str,
+    accepted: list[str],
+    audio: str | None = None,
+    hint: str | None = None,
+) -> dict[str, Any]:
+    return {
+        "exercise_type": "type_answer",
+        "instruction": "Type the translation",
+        "prompt": prompt,
+        "audio_text": audio,
+        "hint": hint,
+        "payload_json": {"placeholder": "Type your answer..."},
+        "answer_json": {"accepted": accepted},
+    }
