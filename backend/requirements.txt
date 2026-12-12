@@ -5,7 +5,7 @@ fastapi>=0.115.0,<1.0.0
 uvicorn[standard]>=0.32.0,<1.0.0
 
 # Database ORM (v2.0+) to map Python classes cleanly to SQLite tables
-sqlalchemy>=2.0.35,<3.0.0
+sqlalchemy>=2.0.35,<2.1.0
 
 # Explicit dependency for request/response schema validation
 pydantic>=2.9.0,<3.0.0
