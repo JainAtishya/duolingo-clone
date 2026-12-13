@@ -83,7 +83,7 @@ export default function LeaderboardPage() {
     <div className="space-y-6 pb-8">
       {/* League Header matching frame 0:42 */}
       <div className="flex flex-col items-center border-b-2 border-[#E5E5E5] pb-5 text-center dark:border-[#37464F]">
-        <div className="flex items-center gap-3">
+        <div className="flex items-center justify-center gap-2 sm:gap-3">
           {LEAGUE_TIERS.map((tier) => (
             <div
               key={tier.name}
@@ -91,12 +91,12 @@ export default function LeaderboardPage() {
               className={[
                 "flex items-center justify-center rounded-2xl border-2 transition-transform",
                 tier.active
-                  ? "h-16 w-16 scale-105 border-[#E2A86B] bg-[#FFF3D6] shadow-xs dark:bg-[#2F271B]"
-                  : "h-12 w-12 border-transparent bg-[#F0F0F0] opacity-45 dark:bg-[#1E2E35]",
+                  ? "h-14 w-14 scale-105 border-[#E2A86B] bg-[#FFF3D6] shadow-xs dark:bg-[#2F271B] sm:h-16 sm:w-16"
+                  : "h-10 w-10 border-transparent bg-[#F0F0F0] opacity-45 dark:bg-[#1E2E35] sm:h-12 sm:w-12",
               ].join(" ")}
             >
               <Shield
-                className={tier.active ? "h-9 w-9" : "h-6 w-6"}
+                className={tier.active ? "h-8 w-8 sm:h-9 sm:w-9" : "h-5 w-5 sm:h-6 sm:w-6"}
                 style={{
                   color: tier.active ? "#A46020" : "#9CA3AF",
                   fill: tier.active ? tier.color : "#D1D5DB",
@@ -154,7 +154,7 @@ export default function LeaderboardPage() {
             <Fragment key={entry.user_id}>
               <div
                 className={[
-                  "flex items-center justify-between gap-3 rounded-2xl px-4 py-3 transition-colors",
+                  "flex items-center justify-between gap-2.5 rounded-2xl px-3 py-2.5 transition-colors sm:gap-3 sm:px-4 sm:py-3",
                   entry.is_current_user
                     ? "border-2 border-[#A5ED6E] bg-[#EAFFD9] dark:border-[#2E5A1E] dark:bg-[#1A3314]"
                     : "hover:bg-[#F7F7F7] dark:hover:bg-[#1A2B32]",

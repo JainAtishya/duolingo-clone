@@ -46,7 +46,7 @@ export function Modal({
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-[2px]"
     >
       <div
-        className={`animate-duo-pop relative w-full ${maxWidthClass} rounded-3xl border-2 border-[#E5E5E5] bg-white p-6 shadow-xl dark:border-[#37464F] dark:bg-[#1A2B32]`}
+        className={`animate-duo-pop no-scrollbar relative max-h-[90vh] w-full overflow-y-auto ${maxWidthClass} rounded-3xl border-2 border-[#E5E5E5] bg-white p-5 shadow-xl dark:border-[#37464F] dark:bg-[#1A2B32] sm:p-6`}
       >
         {!hideHeader && (
           <div className="mb-3 flex items-center justify-between gap-3">

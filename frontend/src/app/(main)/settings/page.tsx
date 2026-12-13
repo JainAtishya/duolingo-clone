@@ -177,10 +177,10 @@ function SettingsContent() {
             {courses.map((course) => {
               const active = course.id === user?.active_course_id;
               return (
-                <div key={course.id} className="flex items-center justify-between gap-4 py-5">
-                  <div className="flex items-center gap-4">
-                    <span className="text-3xl">{course.flag_emoji}</span>
-                    <div>
+                <div key={course.id} className="flex items-center justify-between gap-3 py-5 sm:gap-4">
+                  <div className="flex min-w-0 flex-1 items-center gap-3 sm:gap-4">
+                    <span className="shrink-0 text-3xl">{course.flag_emoji}</span>
+                    <div className="min-w-0">
                       <p className="text-[17px] font-extrabold text-[#3C3C3C] dark:text-[#F1F7FB]">
                         {course.title}
                       </p>
@@ -242,14 +242,14 @@ function SettingsContent() {
                     )
                   }
                   className={[
-                    "flex w-full items-center justify-between px-5 py-4 text-left transition-colors cursor-pointer",
+                    "flex w-full items-center justify-between gap-2 px-4 py-3.5 text-left transition-colors sm:px-5 sm:py-4 cursor-pointer",
                     active
                       ? "bg-[#DDF4FF] text-[#1899D6] dark:bg-[#1B333E] dark:text-[#78D7FF]"
                       : "hover:bg-[#F7F7F7] dark:hover:bg-[#1A2B32]",
                   ].join(" ")}
                 >
                   <span className="text-base font-black">{opt.label}</span>
-                  <span className="text-sm font-extrabold opacity-85">{opt.xp} XP per day</span>
+                  <span className="shrink-0 text-xs font-extrabold opacity-85 sm:text-sm">{opt.xp} XP per day</span>
                 </button>
               );
             })}
@@ -265,9 +265,9 @@ function SettingsContent() {
             </h1>
           </div>
 
-          <div className="rounded-2xl border-2 border-[#E5E5E5] bg-white p-6 dark:border-[#37464F] dark:bg-[#131F24]">
-            <div className="inline-flex items-center gap-2 text-sm font-extrabold text-[#FF9600]">
-              <Calendar className="h-4 w-4" />
+          <div className="rounded-2xl border-2 border-[#E5E5E5] bg-white p-4 dark:border-[#37464F] dark:bg-[#131F24] sm:p-6">
+            <div className="inline-flex flex-wrap items-center gap-2 text-sm font-extrabold text-[#FF9600]">
+              <Calendar className="h-4 w-4 shrink-0" />
               <span>
                 Current Streak: {user?.streak_days ?? 0}d · Last Active:{" "}
                 {user?.last_activity_date ?? "N/A"}
@@ -278,7 +278,7 @@ function SettingsContent() {
               Simulate consecutive days (+1) or missed days (+2) to verify backend streak progression and expiration rules immediately.
             </p>
 
-            <div className="mt-5 flex flex-wrap gap-3">
+            <div className="mt-5 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:gap-3">
               <DuoButton
                 variant="primary"
                 size="md"

@@ -60,11 +60,11 @@ export function WordBankExercise({
       </h1>
 
       {/* Owl + Speech Bubble */}
-      <div className="flex items-center gap-4">
-        <DuoOwl mood={owlMood} size={84} className="shrink-0" />
-        <div className="relative flex items-center gap-3 rounded-2xl border-2 border-[#E5E5E5] bg-white px-4 py-3 dark:border-[#37464F] dark:bg-[#1A2B32]">
+      <div className="flex items-center gap-3 sm:gap-4">
+        <DuoOwl mood={owlMood} size={84} className="shrink-0 max-sm:scale-90" />
+        <div className="relative flex min-w-0 flex-1 items-center gap-3 rounded-2xl border-2 border-[#E5E5E5] bg-white px-3.5 py-3 dark:border-[#37464F] dark:bg-[#1A2B32] sm:px-4">
           <span className="absolute top-1/2 -left-[9px] h-3.5 w-3.5 -translate-y-1/2 rotate-45 border-b-2 border-l-2 border-[#E5E5E5] bg-white dark:border-[#37464F] dark:bg-[#1A2B32]" />
-          <span className="text-lg font-extrabold text-[#3C3C3C] dark:text-[#F1F7FB]">
+          <span className="min-w-0 break-words text-base font-extrabold text-[#3C3C3C] dark:text-[#F1F7FB] sm:text-lg">
             {exercise.prompt}
           </span>
         </div>

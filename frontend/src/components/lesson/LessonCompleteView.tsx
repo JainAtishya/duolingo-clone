@@ -99,44 +99,44 @@ export function LessonCompleteView({ result }: LessonCompleteViewProps) {
   return (
     <div className="flex min-h-screen flex-col justify-between bg-white text-[#3C3C3C] dark:bg-[#131F24] dark:text-[#F1F7FB]">
       {step === "stats" ? (
-        <div className="mx-auto flex w-full max-w-[540px] flex-1 flex-col items-center justify-center px-6 py-10 text-center">
+        <div className="mx-auto flex w-full max-w-[540px] flex-1 flex-col items-center justify-center px-4 py-8 text-center sm:px-6 sm:py-10">
           <DuoOwl mood="celebrate" spinLoop size={150} />
 
-          <h1 className="animate-duo-pop mt-4 text-3xl font-black text-[#FFC800]">
+          <h1 className="animate-duo-pop mt-4 text-2xl font-black text-[#FFC800] sm:text-3xl">
             {headline}
           </h1>
-          <p className="mt-1 text-base font-bold text-[#777777] dark:text-[#AFAFAF]">
+          <p className="mt-1 text-sm font-bold text-[#777777] dark:text-[#AFAFAF] sm:text-base">
             Keep your momentum going—every completed lesson builds fluency!
           </p>
 
           {/* Signature 3-card stat summary with animated roll-up counters */}
-          <div className="mt-7 grid w-full grid-cols-3 gap-3">
+          <div className="mt-7 grid w-full grid-cols-3 gap-2 sm:gap-3">
             <div className="animate-duo-pop rounded-2xl border-2 border-[#FFC800] bg-[#FFC800] p-1">
-              <p className="py-1 text-[11px] font-black uppercase tracking-wider text-white">
+              <p className="py-1 text-[10px] font-black uppercase tracking-wider text-white sm:text-[11px]">
                 Total XP
               </p>
-              <div className="flex items-center justify-center gap-1.5 rounded-xl bg-white py-3 text-xl font-black text-[#FF9600] dark:bg-[#1A2B32]">
-                <Zap className="h-5 w-5 fill-[#FFC800] text-[#FF9600]" />
+              <div className="flex items-center justify-center gap-1 rounded-xl bg-white py-2.5 text-base font-black text-[#FF9600] dark:bg-[#1A2B32] sm:gap-1.5 sm:py-3 sm:text-xl">
+                <Zap className="h-4 w-4 shrink-0 fill-[#FFC800] text-[#FF9600] sm:h-5 sm:w-5" />
                 <span>+{xpDisplay}</span>
               </div>
             </div>
 
             <div className="animate-duo-pop rounded-2xl border-2 border-[#58CC02] bg-[#58CC02] p-1">
-              <p className="py-1 text-[11px] font-black uppercase tracking-wider text-white">
+              <p className="py-1 text-[10px] font-black uppercase tracking-wider text-white sm:text-[11px]">
                 {accuracyLabel}
               </p>
-              <div className="flex items-center justify-center gap-1.5 rounded-xl bg-white py-3 text-xl font-black text-[#58CC02] dark:bg-[#1A2B32]">
-                <Target className="h-5 w-5 text-[#58CC02]" />
+              <div className="flex items-center justify-center gap-1 rounded-xl bg-white py-2.5 text-base font-black text-[#58CC02] dark:bg-[#1A2B32] sm:gap-1.5 sm:py-3 sm:text-xl">
+                <Target className="h-4 w-4 shrink-0 text-[#58CC02] sm:h-5 sm:w-5" />
                 <span>{accDisplay}%</span>
               </div>
             </div>
 
             <div className="animate-duo-pop rounded-2xl border-2 border-[#1CB0F6] bg-[#1CB0F6] p-1">
-              <p className="py-1 text-[11px] font-black uppercase tracking-wider text-white">
+              <p className="py-1 text-[10px] font-black uppercase tracking-wider text-white sm:text-[11px]">
                 Gems
               </p>
-              <div className="flex items-center justify-center gap-1.5 rounded-xl bg-white py-3 text-xl font-black text-[#1CB0F6] dark:bg-[#1A2B32]">
-                <Gem className="h-5 w-5 fill-[#1CB0F6] text-[#1899D6]" />
+              <div className="flex items-center justify-center gap-1 rounded-xl bg-white py-2.5 text-base font-black text-[#1CB0F6] dark:bg-[#1A2B32] sm:gap-1.5 sm:py-3 sm:text-xl">
+                <Gem className="h-4 w-4 shrink-0 fill-[#1CB0F6] text-[#1899D6] sm:h-5 sm:w-5" />
                 <span>+{gemsDisplay}</span>
               </div>
             </div>
@@ -170,7 +170,7 @@ export function LessonCompleteView({ result }: LessonCompleteViewProps) {
           )}
         </div>
       ) : (
-        <div className="mx-auto flex w-full max-w-[520px] flex-1 flex-col items-center justify-center px-6 py-10 text-center">
+        <div className="mx-auto flex w-full max-w-[520px] flex-1 flex-col items-center justify-center px-4 py-8 text-center sm:px-6 sm:py-10">
           {/* Duo + Campfire scene matching frame 2:25 */}
           <div className="animate-duo-pop flex items-end justify-center gap-3">
             <DuoOwl mood="happy" size={118} />
@@ -195,8 +195,8 @@ export function LessonCompleteView({ result }: LessonCompleteViewProps) {
           </p>
 
           {/* 7-day calendar strip ending on Today */}
-          <div className="mt-7 w-full rounded-2xl border-2 border-[#E5E5E5] bg-white p-5 dark:border-[#37464F] dark:bg-[#1A2B32]">
-            <div className="grid grid-cols-7 gap-2">
+          <div className="mt-7 w-full rounded-2xl border-2 border-[#E5E5E5] bg-white p-3.5 dark:border-[#37464F] dark:bg-[#1A2B32] sm:p-5">
+            <div className="grid grid-cols-7 gap-1 sm:gap-2">
               {weekSlots.map((slot) => (
                 <div key={slot.key} className="flex flex-col items-center gap-2">
                   <span
@@ -211,7 +211,7 @@ export function LessonCompleteView({ result }: LessonCompleteViewProps) {
                   </span>
                   <div
                     className={[
-                      "flex h-10 w-10 items-center justify-center rounded-full transition-all",
+                      "flex h-8 w-8 items-center justify-center rounded-full transition-all sm:h-10 sm:w-10",
                       slot.isLit
                         ? "bg-[#FF9600] text-white shadow-xs"
                         : "bg-[#E5E5E5] text-transparent dark:bg-[#2A3B44]",

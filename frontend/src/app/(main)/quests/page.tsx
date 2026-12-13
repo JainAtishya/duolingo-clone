@@ -24,14 +24,14 @@ export default function QuestsPage() {
   return (
     <div className="space-y-7 pb-8">
       {/* Purple Welcome Banner matching frame 0:47 */}
-      <section className="flex items-center justify-between gap-4 rounded-2xl bg-[#9069CD] p-6 text-white shadow-xs dark:bg-[#6B48A3]">
-        <div className="max-w-[360px]">
-          <h1 className="text-2xl font-black">Welcome!</h1>
-          <p className="mt-1 text-sm font-bold text-white/90">
+      <section className="flex items-center justify-between gap-3 rounded-2xl bg-[#9069CD] p-4 text-white shadow-xs dark:bg-[#6B48A3] sm:gap-4 sm:p-6">
+        <div className="min-w-0 flex-1 max-w-[360px]">
+          <h1 className="text-xl font-black sm:text-2xl">Welcome!</h1>
+          <p className="mt-1 text-xs font-bold text-white/90 sm:text-sm">
             Complete quests to earn rewards! Quests refresh every day.
           </p>
         </div>
-        <div className="shrink-0">
+        <div className="shrink-0 max-sm:scale-90">
           <DuoOwl mood="happy" size={86} />
         </div>
       </section>
@@ -50,10 +50,10 @@ export default function QuestsPage() {
 
         <div className="divide-y-2 divide-[#E5E5E5] overflow-hidden rounded-2xl border-2 border-[#E5E5E5] bg-white dark:divide-[#37464F] dark:border-[#37464F] dark:bg-[#1A2B32]">
           {/* Live Daily XP Quest */}
-          <div className="flex items-center gap-4 p-5">
-            <Zap className="h-9 w-9 shrink-0 fill-[#FFC800] text-[#FF9600]" />
+          <div className="flex items-center gap-3 p-4 sm:gap-4 sm:p-5">
+            <Zap className="h-8 w-8 shrink-0 fill-[#FFC800] text-[#FF9600] sm:h-9 sm:w-9" />
             <div className="min-w-0 flex-1">
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="text-base font-extrabold text-[#3C3C3C] dark:text-[#F1F7FB]">
                   Earn {dailyGoal} XP
                 </h3>
@@ -90,10 +90,10 @@ export default function QuestsPage() {
           </div>
 
           {/* Live Daily Practice Quest */}
-          <div className="flex items-center gap-4 p-5">
-            <Flame className="h-9 w-9 shrink-0 fill-[#FF9600] text-[#FF9600]" />
+          <div className="flex items-center gap-3 p-4 sm:gap-4 sm:p-5">
+            <Flame className="h-8 w-8 shrink-0 fill-[#FF9600] text-[#FF9600] sm:h-9 sm:w-9" />
             <div className="min-w-0 flex-1">
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="text-base font-extrabold text-[#3C3C3C] dark:text-[#F1F7FB]">
                   Complete a lesson today
                 </h3>

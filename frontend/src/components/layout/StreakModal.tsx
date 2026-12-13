@@ -70,7 +70,7 @@ export function StreakModal({
     >
       <div className="animate-duo-pop no-scrollbar max-h-[90vh] w-full max-w-[460px] overflow-y-auto rounded-3xl border-2 border-[#E5E5E5] bg-white shadow-2xl dark:border-[#37464F] dark:bg-[#131F24]">
         {/* Orange Streak Header with PERSONAL | FRIENDS tabs */}
-        <div className="bg-[#FF9600] px-6 pt-4 text-white">
+        <div className="bg-[#FF9600] px-4 pt-4 text-white sm:px-6">
           <div className="relative flex items-center justify-center">
             <button
               type="button"
@@ -106,7 +106,7 @@ export function StreakModal({
         {tab === "personal" ? (
           <div>
             {/* Orange Streak Hero */}
-            <div className="bg-[#FF9600] px-6 pb-6 pt-4 text-white">
+            <div className="bg-[#FF9600] px-4 pb-5 pt-4 text-white sm:px-6 sm:pb-6">
               <div className="flex items-center justify-between">
                 <h3 className="text-2xl font-black">
                   {streakDays} {streakDays === 1 ? "day" : "days"} streak
@@ -123,13 +123,13 @@ export function StreakModal({
               </div>
             </div>
 
-            <div className="space-y-6 p-6">
+            <div className="space-y-5 p-4 sm:space-y-6 sm:p-6">
               {/* Monthly Calendar matching frame 0:15 */}
               <section>
                 <h4 className="mb-3 text-lg font-black text-[#3C3C3C] dark:text-[#F1F7FB]">
                   Calendar
                 </h4>
-                <div className="rounded-2xl border-2 border-[#E5E5E5] bg-white p-4 dark:border-[#37464F] dark:bg-[#1A2B32]">
+                <div className="rounded-2xl border-2 border-[#E5E5E5] bg-white p-3 dark:border-[#37464F] dark:bg-[#1A2B32] sm:p-4">
                   <div className="mb-4 flex items-center justify-between">
                     <button
                       type="button"
@@ -169,7 +169,7 @@ export function StreakModal({
                         <div key={key} className="flex items-center justify-center">
                           <span
                             className={[
-                              "flex h-8 w-8 items-center justify-center rounded-full text-xs font-extrabold",
+                              "flex h-7 w-7 items-center justify-center rounded-full text-xs font-extrabold sm:h-8 sm:w-8",
                               isLit
                                 ? "bg-[#FF9600] text-white shadow-2xs"
                                 : "text-[#777777] dark:text-[#AFAFAF]",

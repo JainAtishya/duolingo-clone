@@ -280,23 +280,23 @@ export default function ProfilePage() {
             const pct = Math.min(100, Math.round((ach.progress / Math.max(1, ach.target)) * 100));
 
             return (
-              <div key={ach.id} className="flex items-center gap-4 p-4 sm:p-5">
+              <div key={ach.id} className="flex items-start gap-3 p-4 sm:items-center sm:gap-4 sm:p-5">
                 <div
                   style={{ backgroundColor: theme.bg }}
-                  className="flex h-[88px] w-[76px] shrink-0 flex-col items-center justify-between rounded-2xl pt-3 pb-2 text-white shadow-xs"
+                  className="flex h-[80px] w-[68px] shrink-0 flex-col items-center justify-between rounded-2xl pt-2.5 pb-2 text-white shadow-xs sm:h-[88px] sm:w-[76px] sm:pt-3"
                 >
-                  <Icon className="h-9 w-9 stroke-[2.2]" />
+                  <Icon className="h-8 w-8 stroke-[2.2] sm:h-9 sm:w-9" />
                   <span className="text-[10px] font-black uppercase tracking-wider text-black/70">
                     Level {ach.level}
                   </span>
                 </div>
 
                 <div className="min-w-0 flex-1">
-                  <div className="flex items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <h3 className="text-base font-black text-[#3C3C3C] dark:text-[#F1F7FB]">
                       {ach.title}
                     </h3>
-                    <span className="text-xs font-extrabold text-[#777777] dark:text-[#AFAFAF]">
+                    <span className="shrink-0 text-xs font-extrabold text-[#777777] dark:text-[#AFAFAF]">
                       {ach.progress}/{ach.target}
                     </span>
                   </div>

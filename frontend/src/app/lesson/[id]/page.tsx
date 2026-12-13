@@ -207,7 +207,7 @@ function LessonPlayerContent() {
   return (
     <div className="flex min-h-screen flex-col bg-white text-[#3C3C3C] dark:bg-[#131F24] dark:text-[#F1F7FB]">
       {/* Top Progress & Hearts Bar */}
-      <header className="mx-auto flex w-full max-w-[1020px] items-center gap-4 px-5 pt-6 pb-3 sm:px-8 sm:pt-8">
+      <header className="mx-auto flex w-full max-w-[1020px] items-center gap-3 px-4 pt-4 pb-2 sm:gap-4 sm:px-8 sm:pt-8 sm:pb-3">
         <button
           type="button"
           onClick={() => setExitModalOpen(true)}
@@ -296,7 +296,7 @@ function LessonPlayerContent() {
           {/* Active Exercise Stage with slide-in transition */}
           <main
             key={`stage-${currentExercise.id}-${currentIndex}`}
-            className="animate-duo-exercise-enter mx-auto flex w-full max-w-[620px] flex-1 flex-col justify-center px-5 py-6"
+            className="animate-duo-exercise-enter mx-auto flex w-full max-w-[620px] flex-1 flex-col justify-center px-4 py-5 sm:px-5 sm:py-6"
           >
             {isReviewExercise && (
               <div className="animate-duo-pop mb-3 inline-flex w-fit items-center gap-1.5 rounded-full bg-[#FFF4DF] px-3 py-1 text-xs font-black uppercase tracking-wider text-[#FF9600] dark:bg-[#3A2B12]">

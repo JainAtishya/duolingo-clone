@@ -145,10 +145,10 @@ export default function PracticePage() {
         key={item.id}
         type="button"
         onClick={() => setSelectedMock(item)}
-        className="flex w-full items-center justify-between gap-4 rounded-2xl border-2 border-[#E5E5E5] bg-white px-5 py-4 text-left transition-colors hover:bg-[#F7F7F7] dark:border-[#37464F] dark:bg-[#131F24] dark:hover:bg-[#1A2B32] cursor-pointer"
+        className="flex w-full items-center justify-between gap-3 rounded-2xl border-2 border-[#E5E5E5] bg-white px-4 py-3.5 text-left transition-colors hover:bg-[#F7F7F7] dark:border-[#37464F] dark:bg-[#131F24] dark:hover:bg-[#1A2B32] sm:gap-4 sm:px-5 sm:py-4 cursor-pointer"
       >
         <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <h3 className="text-lg font-extrabold text-[#3C3C3C] dark:text-[#F1F7FB]">
               {item.title}
             </h3>
@@ -183,7 +183,7 @@ export default function PracticePage() {
           Today&apos;s Review
         </h1>
 
-        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#193B7A] via-[#272D73] to-[#361D63] p-6 text-white shadow-sm">
+        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#193B7A] via-[#272D73] to-[#361D63] p-5 text-white shadow-sm sm:p-6">
           <div className="relative z-10 max-w-[330px]">
             <SuperBadge />
             <h2 className="mt-3 text-2xl font-black">Target Practice</h2>

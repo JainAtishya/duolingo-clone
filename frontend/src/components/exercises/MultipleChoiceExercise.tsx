@@ -55,13 +55,13 @@ export function MultipleChoiceExercise({
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-2xl font-black text-[#3C3C3C] dark:text-[#F1F7FB] sm:text-[28px]">
+      <h1 className="text-xl font-black text-[#3C3C3C] dark:text-[#F1F7FB] sm:text-[28px]">
         {exercise.instruction}
       </h1>
 
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-3 sm:gap-4">
         <DuoOwl mood={owlMood} size={76} className="shrink-0" />
-        <div className="relative flex items-center gap-3 rounded-2xl border-2 border-[#E5E5E5] bg-white px-4 py-3 dark:border-[#37464F] dark:bg-[#1A2B32]">
+        <div className="relative flex min-w-0 flex-1 items-center gap-2.5 rounded-2xl border-2 border-[#E5E5E5] bg-white px-3.5 py-3 dark:border-[#37464F] dark:bg-[#1A2B32] sm:gap-3 sm:px-4">
           <span className="absolute top-1/2 -left-[9px] h-3.5 w-3.5 -translate-y-1/2 rotate-45 border-b-2 border-l-2 border-[#E5E5E5] bg-white dark:border-[#37464F] dark:bg-[#1A2B32]" />
           {exercise.audio_text && (
             <button
@@ -73,7 +73,7 @@ export function MultipleChoiceExercise({
               <Volume2 className="h-5 w-5 stroke-[2.5]" />
             </button>
           )}
-          <p className="text-xl font-extrabold text-[#3C3C3C] dark:text-[#F1F7FB]">
+          <p className="min-w-0 break-words text-lg font-extrabold text-[#3C3C3C] dark:text-[#F1F7FB] sm:text-xl">
             {exercise.prompt}
           </p>
         </div>
