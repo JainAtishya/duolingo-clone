@@ -13,9 +13,9 @@ import { useUser } from "@/context/UserContext";
 import { useLessonPlayer } from "@/hooks/useLessonPlayer";
 import type { AnswerValue } from "@/types";
 import { DuoButton } from "@/components/ui/DuoButton";
-import { Modal } from "@/components/ui/Modal";
 import { DuoOwl } from "@/components/mascot/DuoOwl";
 import { LessonCompleteView } from "@/components/lesson/LessonCompleteView";
+import { ExitLessonModal, OutOfHeartsModal } from "@/components/lesson/LessonDialogs";
 import { MultipleChoiceExercise } from "@/components/exercises/MultipleChoiceExercise";
 import { WordBankExercise } from "@/components/exercises/WordBankExercise";
 import { MatchPairsExercise } from "@/components/exercises/MatchPairsExercise";
@@ -29,6 +29,23 @@ function formatCorrectSolution(answer: AnswerValue | null): string {
   return Object.entries(answer)
     .map(([left, right]) => `${left} → ${right}`)
     .join(", ");
+}
+
+function ContinueFooter({ onContinue }: { onContinue: () => void }) {
+  return (
+    <footer className="border-t-2 border-[#E5E5E5] bg-white px-5 py-5 dark:border-[#37464F] dark:bg-[#131F24] sm:px-8 sm:py-6">
+      <div className="mx-auto flex max-w-[1000px] justify-end">
+        <DuoButton
+          variant="primary"
+          size="lg"
+          onClick={onContinue}
+          className="w-full sm:min-w-[160px] sm:w-auto"
+        >
+          Continue
+        </DuoButton>
+      </div>
+    </footer>
+  );
 }
 
 function LessonPlayerContent() {
@@ -256,18 +273,7 @@ function LessonPlayerContent() {
             </div>
           </main>
 
-          <footer className="border-t-2 border-[#E5E5E5] bg-white px-5 py-5 dark:border-[#37464F] dark:bg-[#131F24] sm:px-8 sm:py-6">
-            <div className="mx-auto flex max-w-[1000px] justify-end">
-              <DuoButton
-                variant="primary"
-                size="lg"
-                onClick={dismissStreakCheer}
-                className="w-full sm:min-w-[160px] sm:w-auto"
-              >
-                Continue
-              </DuoButton>
-            </div>
-          </footer>
+          <ContinueFooter onContinue={dismissStreakCheer} />
         </>
       ) : showReviewIntro ? (
         <>
@@ -283,18 +289,7 @@ function LessonPlayerContent() {
             </p>
           </main>
 
-          <footer className="border-t-2 border-[#E5E5E5] bg-white px-5 py-5 dark:border-[#37464F] dark:bg-[#131F24] sm:px-8 sm:py-6">
-            <div className="mx-auto flex max-w-[1000px] justify-end">
-              <DuoButton
-                variant="primary"
-                size="lg"
-                onClick={dismissReviewIntro}
-                className="w-full sm:min-w-[160px] sm:w-auto"
-              >
-                Continue
-              </DuoButton>
-            </div>
-          </footer>
+          <ContinueFooter onContinue={dismissReviewIntro} />
         </>
       ) : (
         <>
@@ -457,75 +452,23 @@ function LessonPlayerContent() {
         </>
       )}
 
-      {/* Exit Confirmation Modal matching screenshot 2 */}
-      <Modal
+      <ExitLessonModal
         open={exitModalOpen}
-        onClose={() => setExitModalOpen(false)}
-        hideHeader
-        maxWidthClass="max-w-[390px]"
-      >
-        <div className="flex flex-col items-center py-2 text-center">
-          <DuoOwl mood="pleading" size={112} />
-          <p className="mt-4 text-lg font-black leading-snug text-[#3C3C3C] dark:text-[#F1F7FB]">
-            Wait, don&apos;t go! You&apos;ll lose your progress if you quit now
-          </p>
-          <div className="mt-6 flex w-full flex-col gap-3">
-            <DuoButton variant="secondary" fullWidth onClick={() => setExitModalOpen(false)}>
-              Keep Learning
-            </DuoButton>
-            <button
-              type="button"
-              onClick={() => {
-                setExitModalOpen(false);
-                router.push("/");
-              }}
-              className="py-2 text-sm font-extrabold uppercase tracking-wider text-[#FF4B4B] transition-colors hover:text-[#EA2B2B] cursor-pointer"
-            >
-              End Session
-            </button>
-          </div>
-        </div>
-      </Modal>
+        onKeepLearning={() => setExitModalOpen(false)}
+        onEndSession={() => {
+          setExitModalOpen(false);
+          router.push("/");
+        }}
+      />
 
-      {/* Out of Hearts Modal */}
-      <Modal
+      <OutOfHeartsModal
         open={outOfHearts}
-        onClose={() => router.push("/")}
-        title="You ran out of hearts!"
-      >
-        <div className="flex flex-col items-center text-center">
-          <DuoOwl mood="pleading" size={102} />
-          <p className="mt-3 text-sm font-bold text-[#777777] dark:text-[#AFAFAF]">
-            Refill your hearts to keep going without losing your place in this lesson.
-          </p>
-          {refillError && (
-            <p className="mt-3 rounded-xl bg-[#FFDFE0] px-3 py-2 text-xs font-extrabold text-[#EA2B2B]">
-              {refillError}
-            </p>
-          )}
-          <div className="mt-5 flex w-full flex-col gap-2.5">
-            <DuoButton
-              variant="secondary"
-              fullWidth
-              disabled={refillBusy || (user?.gems ?? 0) < 50}
-              onClick={() => void handleMidRefill("gems")}
-            >
-              Refill Full (50 Gems)
-            </DuoButton>
-            <DuoButton
-              variant="primary"
-              fullWidth
-              disabled={refillBusy}
-              onClick={() => void handleMidRefill("practice")}
-            >
-              Quick Practice (+1 Heart)
-            </DuoButton>
-            <DuoButton variant="outline" fullWidth onClick={() => router.push("/")}>
-              Quit Lesson
-            </DuoButton>
-          </div>
-        </div>
-      </Modal>
+        gems={user?.gems ?? 0}
+        busy={refillBusy}
+        error={refillError}
+        onRefill={(method) => void handleMidRefill(method)}
+        onQuit={() => router.push("/")}
+      />
     </div>
   );
 }

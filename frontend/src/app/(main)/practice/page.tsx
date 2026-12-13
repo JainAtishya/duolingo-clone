@@ -19,11 +19,11 @@ import {
   Sparkles,
 } from "lucide-react";
 import { api } from "@/lib/api";
-import { playFeedbackSound, speakPhrase } from "@/lib/sound";
 import { useUser } from "@/context/UserContext";
 import { DuoButton } from "@/components/ui/DuoButton";
 import { Modal } from "@/components/ui/Modal";
 import { DuoOwl } from "@/components/mascot/DuoOwl";
+import { HeartPracticeModal } from "@/components/practice/HeartPracticeModal";
 
 interface PracticeCardItem {
   id: string;
@@ -35,38 +35,6 @@ interface PracticeCardItem {
   Icon: ComponentType<{ className?: string }>;
   modalDetail: string;
 }
-
-interface DrillQuestion {
-  prompt: string;
-  choices: string[];
-  correct: string;
-}
-
-const FRENCH_DRILLS: DrillQuestion[] = [
-  {
-    prompt: "Merci beaucoup",
-    choices: ["Thank you very much", "Good night", "How are you?", "Excuse me"],
-    correct: "Thank you very much",
-  },
-  {
-    prompt: "Un café, s'il vous plaît",
-    choices: ["Some water, please", "A coffee, please", "A cat", "The bill"],
-    correct: "A coffee, please",
-  },
-];
-
-const GERMAN_DRILLS: DrillQuestion[] = [
-  {
-    prompt: "Guten Morgen",
-    choices: ["Good evening", "Good morning", "Thank you", "Goodbye"],
-    correct: "Good morning",
-  },
-  {
-    prompt: "Ein Kaffee, bitte",
-    choices: ["A tea, please", "Some bread", "A coffee, please", "I am Alex"],
-    correct: "A coffee, please",
-  },
-];
 
 const CONVERSATION_ITEMS: PracticeCardItem[] = [
   {
@@ -145,20 +113,13 @@ function BullseyeTargetSvg() {
 }
 
 export default function PracticePage() {
-  const { user, setUser, preferences } = useUser();
+  const { user } = useUser();
 
   const [courseLang, setCourseLang] = useState("fr-FR");
   const [selectedMock, setSelectedMock] = useState<PracticeCardItem | null>(null);
   const [targetModalOpen, setTargetModalOpen] = useState(false);
-
-  // Interactive 2-question Heart Practice drill state
   const [drillOpen, setDrillOpen] = useState(false);
-  const [drillStep, setDrillStep] = useState(0);
-  const [drillSelected, setDrillSelected] = useState<string | null>(null);
-  const [drillFeedback, setDrillFeedback] = useState<"idle" | "wrong" | "done">("idle");
-  const [drillBusy, setDrillBusy] = useState(false);
   const [drillBanner, setDrillBanner] = useState<string | null>(null);
-  const [drillError, setDrillError] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -173,59 +134,9 @@ export default function PracticePage() {
     };
   }, [user?.active_course_id]);
 
-  const drills = courseLang.startsWith("de") ? GERMAN_DRILLS : FRENCH_DRILLS;
-  const activeQuestion = drills[drillStep];
   const hearts = user?.hearts ?? 0;
   const maxHearts = user?.max_hearts ?? 5;
   const needsHeart = hearts < maxHearts;
-
-  function openHeartDrill() {
-    setDrillStep(0);
-    setDrillSelected(null);
-    setDrillFeedback("idle");
-    setDrillError(null);
-    setDrillOpen(true);
-    speakPhrase(drills[0].prompt, courseLang, preferences.soundEffects);
-  }
-
-  async function submitDrillAnswer() {
-    if (!drillSelected || !activeQuestion) return;
-
-    if (drillSelected !== activeQuestion.correct) {
-      playFeedbackSound("error", preferences.soundEffects);
-      setDrillFeedback("wrong");
-      return;
-    }
-
-    playFeedbackSound("success", preferences.soundEffects);
-
-    if (drillStep + 1 < drills.length) {
-      const nextIdx = drillStep + 1;
-      setDrillStep(nextIdx);
-      setDrillSelected(null);
-      setDrillFeedback("idle");
-      speakPhrase(drills[nextIdx].prompt, courseLang, preferences.soundEffects);
-      return;
-    }
-
-    if (!needsHeart) {
-      setDrillFeedback("done");
-      setDrillBanner("Warm-up practice complete! Your hearts are already full (5/5).");
-      return;
-    }
-
-    setDrillBusy(true);
-    try {
-      const updated = await api.refillHearts("practice");
-      setUser(updated);
-      setDrillFeedback("done");
-      setDrillBanner(`Practice complete! You earned +1 heart (${updated.hearts}/${updated.max_hearts}).`);
-    } catch (err) {
-      setDrillError(err instanceof Error ? err.message : "Could not reward practice heart.");
-    } finally {
-      setDrillBusy(false);
-    }
-  }
 
   function renderCategoryCard(item: PracticeCardItem) {
     const { Icon } = item;
@@ -320,7 +231,12 @@ export default function PracticePage() {
             </div>
           </div>
 
-          <DuoButton variant="secondary" size="sm" onClick={openHeartDrill} className="shrink-0">
+          <DuoButton
+            variant="secondary"
+            size="sm"
+            onClick={() => setDrillOpen(true)}
+            className="shrink-0"
+          >
             Practice
           </DuoButton>
         </div>
@@ -349,86 +265,15 @@ export default function PracticePage() {
         <div className="space-y-3">{COLLECTION_ITEMS.map(renderCategoryCard)}</div>
       </section>
 
-      {/* Heart Practice 2-Question Drill Modal */}
-      <Modal
-        open={drillOpen}
-        onClose={() => setDrillOpen(false)}
-        title={
-          drillFeedback === "done"
-            ? "Practice Complete!"
-            : `Heart Practice (${drillStep + 1} of ${drills.length})`
-        }
-      >
-        {drillFeedback === "done" ? (
-          <div className="flex flex-col items-center py-2 text-center">
-            <DuoOwl mood="celebrate" size={110} />
-            <p className="mt-4 text-base font-extrabold text-[#58CC02]">
-              {drillBanner}
-            </p>
-            <DuoButton
-              variant="primary"
-              fullWidth
-              className="mt-5"
-              onClick={() => setDrillOpen(false)}
-            >
-              Done
-            </DuoButton>
-          </div>
-        ) : (
-          <div className="space-y-4">
-            <p className="text-sm font-bold text-[#777777] dark:text-[#AFAFAF]">
-              Select the correct translation for:
-            </p>
-            <p className="rounded-xl border-2 border-[#E5E5E5] bg-[#FAFAFA] px-4 py-3 text-lg font-black text-[#3C3C3C] dark:border-[#37464F] dark:bg-[#131F24] dark:text-[#F1F7FB]">
-              {activeQuestion.prompt}
-            </p>
-
-            <div className="grid gap-2.5">
-              {activeQuestion.choices.map((choice) => {
-                const selected = drillSelected === choice;
-                return (
-                  <button
-                    key={choice}
-                    type="button"
-                    onClick={() => {
-                      setDrillSelected(choice);
-                      setDrillFeedback("idle");
-                    }}
-                    className={[
-                      "rounded-xl border-2 border-b-4 px-4 py-3 text-left text-sm font-extrabold transition-all cursor-pointer",
-                      selected
-                        ? "border-[#84D8FF] bg-[#DDF4FF] text-[#1899D6] dark:border-[#1CB0F6] dark:bg-[#1B333E] dark:text-[#78D7FF]"
-                        : "border-[#E5E5E5] bg-white text-[#3C3C3C] hover:bg-[#F7F7F7] dark:border-[#37464F] dark:bg-[#1A2B32] dark:text-[#F1F7FB]",
-                    ].join(" ")}
-                  >
-                    {choice}
-                  </button>
-                );
-              })}
-            </div>
-
-            {drillFeedback === "wrong" && (
-              <p className="rounded-xl bg-[#FFDFE0] px-3 py-2 text-xs font-extrabold text-[#EA2B2B]">
-                Not quite — try choosing the right meaning!
-              </p>
-            )}
-            {drillError && (
-              <p className="rounded-xl bg-[#FFDFE0] px-3 py-2 text-xs font-extrabold text-[#EA2B2B]">
-                {drillError}
-              </p>
-            )}
-
-            <DuoButton
-              variant="primary"
-              fullWidth
-              disabled={!drillSelected || drillBusy}
-              onClick={() => void submitDrillAnswer()}
-            >
-              {drillBusy ? "Saving..." : "Check Answer"}
-            </DuoButton>
-          </div>
-        )}
-      </Modal>
+      {/* Interactive 2-question Heart Practice Quiz Modal */}
+      {drillOpen && (
+        <HeartPracticeModal
+          open={drillOpen}
+          courseLang={courseLang}
+          onClose={() => setDrillOpen(false)}
+          onCompleted={(msg) => setDrillBanner(msg)}
+        />
+      )}
 
       {/* Mocked Target Practice Unlock Modal */}
       <Modal
