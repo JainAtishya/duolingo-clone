@@ -234,7 +234,11 @@ def complete_lesson(
     simulated_date: date | None = None,
 ) -> LessonCompleteResponse:
     """Atomically save progress, award XP/gems, update streak, and unlock badges via flush before commit."""
-    lesson = db.scalar(select(Lesson).where(Lesson.id == lesson_id))
+    lesson = db.scalar(
+        select(Lesson)
+        .where(Lesson.id == lesson_id)
+        .options(selectinload(Lesson.skill).selectinload(Skill.unit))
+    )
     if lesson is None:
         raise NotFoundError("Lesson not found.")
 
@@ -272,6 +276,7 @@ def complete_lesson(
 
     streak_days = record_daily_activity(user, xp_earned=xp_earned, activity_date=simulated_date)
     user.gems += gems_earned
+    user.active_course_id = lesson.skill.unit.course_id
 
     db.flush()
     newly_unlocked = _unlock_achievements(db, user, accuracy)

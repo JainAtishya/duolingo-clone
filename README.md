@@ -411,6 +411,7 @@ Tests use a temporary SQLite file and never touch your development database.
 | `test_learning_path_unlock_progression` | Locked / available / completed transitions |
 | `test_lesson_loop_all_exercise_types_and_replay` | Grading of all 5 types, first-time XP vs replay XP |
 | `test_get_user_rank_tie_breaking_and_cors_parsing` | Ranking ties are deterministic; CORS origins are cleaned |
+| `test_second_course_lesson_unlocks_and_completes_even_if_active_course_differs` | Secondary course lessons unlock and complete even if active course differs |
 
 Frontend checks:
 

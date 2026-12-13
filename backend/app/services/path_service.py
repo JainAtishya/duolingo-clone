@@ -120,16 +120,23 @@ def get_learning_path(db: Session, user: User) -> LearningPathOut:
 
 
 def is_lesson_unlocked(db: Session, user: User, lesson_id: int) -> bool:
-    """Return True only if lesson_id is in the active course and already completed or next in sequence."""
-    courses = list(db.scalars(select(Course).where(Course.is_active.is_(True)).order_by(Course.id)))
-    active_course = _select_active_course(courses, user.active_course_id)
+    """Return True if lesson_id belongs to an active course and is completed or next in that course."""
+    lesson_course_id = db.scalar(
+        select(Course.id)
+        .join(Unit, Unit.course_id == Course.id)
+        .join(Skill, Skill.unit_id == Unit.id)
+        .join(Lesson, Lesson.skill_id == Skill.id)
+        .where(Lesson.id == lesson_id, Course.is_active.is_(True))
+    )
+    if lesson_course_id is None:
+        return False
 
     ordered_lesson_ids = list(
         db.scalars(
             select(Lesson.id)
             .join(Skill, Lesson.skill_id == Skill.id)
             .join(Unit, Skill.unit_id == Unit.id)
-            .where(Unit.course_id == active_course.id)
+            .where(Unit.course_id == lesson_course_id)
             .order_by(Unit.order_index, Skill.order_index, Lesson.lesson_number)
         )
     )

@@ -1,8 +1,8 @@
 "use client";
 
 /**
- * Type-the-answer exercise with Duolingo textarea, language-aware accent chips,
- * optional hint toggle, and Enter-to-submit shortcut.
+ * Type-the-answer exercise with Duolingo textarea, optional hint toggle,
+ * and Enter-to-submit shortcut.
  */
 
 import { useState } from "react";
@@ -10,9 +10,6 @@ import { Lightbulb, Volume2 } from "lucide-react";
 import { speakPhrase } from "@/lib/sound";
 import { DuoOwl } from "@/components/mascot/DuoOwl";
 import type { AnswerValue, Exercise } from "@/types";
-
-const FRENCH_ACCENTS = ["é", "è", "ê", "à", "ç", "ù", "î", "ô"];
-const GERMAN_ACCENTS = ["ä", "ö", "ü", "ß"];
 
 interface TypeAnswerExerciseProps {
   exercise: Exercise;
@@ -43,12 +40,6 @@ export function TypeAnswerExercise({
         : "idle";
   const [showHint, setShowHint] = useState(false);
   const textValue = typeof selectedAnswer === "string" ? selectedAnswer : "";
-  const accents = languageCode.startsWith("de") ? GERMAN_ACCENTS : FRENCH_ACCENTS;
-
-  function appendAccent(char: string) {
-    if (disabled) return;
-    onChange(`${textValue}${char}`);
-  }
 
   return (
     <div className="flex flex-col gap-5">
@@ -94,25 +85,11 @@ export function TypeAnswerExercise({
             }
           }
         }}
-        className="w-full resize-none rounded-2xl border-2 border-[#E5E5E5] bg-[#F7F7F7] p-4 text-lg font-bold text-[#3C3C3C] outline-none transition-colors placeholder:text-[#AFAFAF] focus:border-[#1CB0F6] focus:bg-white dark:border-[#37464F] dark:bg-[#1A2B32] dark:text-[#F1F7FB] dark:focus:border-[#1CB0F6]"
+        className="w-full resize-none rounded-2xl border-2 border-[#E5E5E5] bg-[#F7F7F7] p-4 text-lg font-bold text-[#3C3C3C] outline-none transition-colors placeholder:text-[#AFAFAF] focus:border-[#1CB0F6] focus:bg-white dark:border-[#37464F] dark:bg-[#1A2B32] dark:text-[#F1F7FB] dark:placeholder:text-[#7F919B] dark:focus:border-[#1CB0F6] dark:focus:bg-[#1E313B]"
       />
 
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap gap-1.5">
-          {accents.map((char) => (
-            <button
-              key={char}
-              type="button"
-              disabled={disabled}
-              onClick={() => appendAccent(char)}
-              className="rounded-xl border-2 border-[#E5E5E5] border-b-4 bg-white px-2.5 py-1 text-sm font-extrabold text-[#3C3C3C] hover:bg-[#F7F7F7] active:translate-y-[2px] active:border-b-2 dark:border-[#37464F] dark:bg-[#1A2B32] dark:text-[#F1F7FB] cursor-pointer"
-            >
-              {char}
-            </button>
-          ))}
-        </div>
-
-        {exercise.hint && (
+      {exercise.hint && (
+        <div className="flex justify-end">
           <button
             type="button"
             onClick={() => setShowHint((prev) => !prev)}
@@ -121,8 +98,8 @@ export function TypeAnswerExercise({
             <Lightbulb className="h-4 w-4 text-[#FFC800]" />
             {showHint ? exercise.hint : "Show hint"}
           </button>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 }

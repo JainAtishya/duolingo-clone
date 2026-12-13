@@ -160,11 +160,18 @@ function LessonPlayerContent() {
   }
 
   if (loadError || !lesson || !currentExercise) {
+    const needsHearts = heartsRemaining <= 0 || /heart/i.test(loadError ?? "");
+    const heading = lesson
+      ? "Could not save lesson progress"
+      : needsHearts
+        ? "You ran out of hearts"
+        : "Cannot start this lesson";
+
     return (
       <div className="flex min-h-screen flex-col items-center justify-center bg-white px-6 text-center dark:bg-[#131F24]">
         <DuoOwl mood="sad" size={110} />
         <h1 className="mt-4 text-2xl font-black text-[#3C3C3C] dark:text-[#F1F7FB]">
-          Cannot start this lesson
+          {heading}
         </h1>
         <p className="mt-2 max-w-md text-sm font-bold text-[#777777] dark:text-[#AFAFAF]">
           {loadError || "Lesson not found."}
@@ -173,9 +180,11 @@ function LessonPlayerContent() {
           <Link href="/">
             <DuoButton variant="outline">Back to Path</DuoButton>
           </Link>
-          <Link href="/shop">
-            <DuoButton variant="secondary">Refill Hearts</DuoButton>
-          </Link>
+          {needsHearts && (
+            <Link href="/shop">
+              <DuoButton variant="secondary">Refill Hearts</DuoButton>
+            </Link>
+          )}
         </div>
       </div>
     );

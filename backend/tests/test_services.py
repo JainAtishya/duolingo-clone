@@ -234,3 +234,23 @@ def test_get_user_rank_tie_breaking_and_cors_parsing(db_session: Session) -> Non
 
     parsed = _parse_cors_origins(" https://app.vercel.app/ , http://localhost:3000/ ")
     assert parsed == ("https://app.vercel.app", "http://localhost:3000")
+
+
+def test_second_course_lesson_unlocks_and_completes_even_if_active_course_differs(
+    db_session: Session,
+) -> None:
+    user, _, _, _ = _seed_sample_course(db_session)
+    de_course = Course(slug="german", title="German", language_code="de-DE", flag_emoji="DE")
+    de_unit = Unit(course=de_course, title="German 1", order_index=1)
+    de_skill = Skill(unit=de_unit, title="German Basics", order_index=1)
+    de_lesson_1 = Lesson(skill=de_skill, title="L1", lesson_number=1, xp_reward=15)
+    de_lesson_2 = Lesson(skill=de_skill, title="L2", lesson_number=2, xp_reward=15)
+    db_session.add_all([de_course, de_unit, de_skill, de_lesson_1, de_lesson_2])
+    db_session.commit()
+
+    # Keep active_course_id on French while opening & finishing German Lesson 1.
+    assert is_lesson_unlocked(db_session, user, de_lesson_1.id) is True
+    assert is_lesson_unlocked(db_session, user, de_lesson_2.id) is False
+    complete_lesson(db_session, user, de_lesson_1.id, correct_count=5, total_count=5)
+    assert user.active_course_id == de_course.id
+    assert is_lesson_unlocked(db_session, user, de_lesson_2.id) is True
