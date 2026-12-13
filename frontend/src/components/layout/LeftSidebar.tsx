@@ -65,10 +65,18 @@ export function LeftSidebar() {
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" || pathname === "/learn" : pathname.startsWith(href);
 
+  const navPillClass = (selected: boolean) =>
+    [
+      "flex w-full items-center justify-center gap-3.5 rounded-xl border-2 px-3.5 py-2.5 text-[14.5px] font-extrabold uppercase tracking-[0.05em] transition-colors cursor-pointer lg:justify-start",
+      selected
+        ? "border-[#84D8FF] bg-[#DDF4FF] text-[#1CB0F6] dark:border-[#1CB0F6] dark:bg-[#1B333E]"
+        : "border-transparent text-[#777777] hover:bg-[#F7F7F7] dark:text-[#AFAFAF] dark:hover:bg-[#1C2C33]",
+    ].join(" ");
+
   return (
     <>
       {/* Desktop & Tablet Left Rail (z-40 keeps popovers above main sticky headers) */}
-      <aside className="sticky top-0 z-40 hidden h-screen shrink-0 flex-col border-r-2 border-[#E5E5E5] bg-white px-3 py-6 dark:border-[#37464F] dark:bg-[#131F24] md:flex md:w-[84px] lg:w-[232px] lg:px-4 xl:w-[256px]">
+      <aside className="sticky top-0 z-40 hidden h-screen shrink-0 flex-col border-r-2 border-[#E5E5E5] bg-white px-3 py-6 dark:border-[#37464F] dark:bg-[#131F24] md:flex md:w-[84px] lg:w-[256px] lg:px-4">
         <Link
           href="/"
           className="mb-7 flex items-center justify-center gap-2.5 px-2 lg:justify-start"
@@ -95,15 +103,10 @@ export function LeftSidebar() {
                     type="button"
                     aria-expanded={moreOpen}
                     onClick={() => setMoreOpen((prev) => !prev)}
-                    className={[
-                      "flex w-full items-center justify-center gap-4 rounded-xl border-2 px-3 py-2.5 text-[15px] font-extrabold uppercase tracking-wider transition-colors cursor-pointer lg:justify-start",
-                      active || moreOpen
-                        ? "border-[#84D8FF] bg-[#DDF4FF] text-[#1CB0F6] dark:border-[#1CB0F6] dark:bg-[#1B333E]"
-                        : "border-transparent text-[#777777] hover:bg-[#F7F7F7] dark:text-[#AFAFAF] dark:hover:bg-[#1C2C33]",
-                    ].join(" ")}
+                    className={navPillClass(active || moreOpen)}
                   >
                     <SidebarNavIcon kind={item.iconKind} initial={initial} />
-                    <span className="hidden lg:inline">{item.label}</span>
+                    <span className="hidden truncate lg:inline">{item.label}</span>
                   </button>
 
                   {moreOpen && (
@@ -152,18 +155,9 @@ export function LeftSidebar() {
             }
 
             return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={[
-                  "flex items-center justify-center gap-4 rounded-xl border-2 px-3 py-2.5 text-[15px] font-extrabold uppercase tracking-wider transition-colors lg:justify-start",
-                  active
-                    ? "border-[#84D8FF] bg-[#DDF4FF] text-[#1CB0F6] dark:border-[#1CB0F6] dark:bg-[#1B333E]"
-                    : "border-transparent text-[#777777] hover:bg-[#F7F7F7] dark:text-[#AFAFAF] dark:hover:bg-[#1C2C33]",
-                ].join(" ")}
-              >
+              <Link key={item.href} href={item.href} className={navPillClass(active)}>
                 <SidebarNavIcon kind={item.iconKind} initial={initial} />
-                <span className="hidden lg:inline">{item.label}</span>
+                <span className="hidden truncate lg:inline">{item.label}</span>
               </Link>
             );
           })}
