@@ -47,6 +47,7 @@ def client(tmp_path: Path) -> TestClient:
 
 def test_health_and_initial_state(client: TestClient) -> None:
     assert client.get("/health").json() == {"status": "ok"}
+    assert client.head("/health").status_code == 200
 
     me = client.get("/api/users/me")
     assert me.status_code == 200

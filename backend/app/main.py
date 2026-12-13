@@ -41,9 +41,9 @@ def handle_app_error(_request: Request, exc: AppError) -> JSONResponse:
     return JSONResponse(status_code=exc.status_code, content={"detail": exc.detail})
 
 
-@app.get("/health", tags=["health"])
+@app.api_route("/health", methods=["GET", "HEAD"], tags=["health"])
 async def health_check() -> dict[str, str]:
-    """Run directly on the event loop since health checks perform no blocking SQLite I/O."""
+    """Run directly on the event loop without SQLite I/O; includes HEAD for UptimeRobot probes."""
     return {"status": "ok"}
 
 
