@@ -2,13 +2,7 @@
 
 A fullstack gamified language-learning web app inspired by Duolingo Web, built with **Next.js 16 (App Router, TypeScript, Tailwind CSS v4)** and **FastAPI (Python, SQLAlchemy 2.0, SQLite WAL)**.
 
-It includes a complete **French** course (**6 units, 16 skills, 32 lessons, 160 exercises**) and a **German** starter course (**1 unit, 2 skills, 4 lessons, 20 exercises**) — `180` exercises total — backed by real database persistence for XP, hearts, gems, streaks, daily goals, weekly leaderboards, and tiered achievements.
-
-> **Live Demo**
-> - **Frontend (Vercel):** [https://duolingo-clone-blond-one.vercel.app](https://duolingo-clone-blond-one.vercel.app)
-> - **Backend API (Render):** [https://duolingo-clone-api-a1c9.onrender.com](https://duolingo-clone-api-a1c9.onrender.com)
-> - **Interactive Swagger Docs:** [https://duolingo-clone-api-a1c9.onrender.com/docs](https://duolingo-clone-api-a1c9.onrender.com/docs)
-> *(Note: If the Render free-tier instance has spun down between UptimeRobot checks, the first API request may take ~30–50 seconds to wake up.)*
+It includes a complete **French** course (**6 units, 16 skills, 32 lessons, 160 exercises**) and a **German** starter course (**1 unit, 2 skills, 4 lessons, 20 exercises**) — `180` exercises total — backed by real database persistence for XP, hearts, gems, streaks, daily goals, Bronze League leaderboards, and tiered achievements.
 
 ---
 
@@ -32,11 +26,17 @@ It includes a complete **French** course (**6 units, 16 skills, 32 lessons, 160 
 
 ## Live Demo & Assignment Coverage
 
+- **Frontend (Vercel):** [https://duolingo-clone-blond-one.vercel.app](https://duolingo-clone-blond-one.vercel.app)
+- **Backend API (Render):** [https://duolingo-clone-api-a1c9.onrender.com](https://duolingo-clone-api-a1c9.onrender.com)
+- **Interactive Swagger Docs:** [https://duolingo-clone-api-a1c9.onrender.com/docs](https://duolingo-clone-api-a1c9.onrender.com/docs)
+
+*(Note: If the Render free-tier instance has spun down between UptimeRobot checks, the first API request may take ~30–50 seconds to wake up.)*
+
 | Category | Assignment Requirement | Status | Implementation Highlights |
 |---|---|---|---|
-| **Core** | **Learning Path / Skill Tree** | Implemented | Winding S-curve path, unit banners, derived locks (`path_service.py`), progress rings, crown badge, Streak/Gems/Hearts HUD (`StatsStrip`) + XP summary |
+| **Core** | **Learning Path / Skill Tree** | Implemented | Winding S-curve path, unit banners, derived locks (`path_service.py`), progress rings, single-crown skill mastery badge, Streak/Gems/Hearts HUD (`StatsStrip`) + XP summary |
 | **Core** | **Lesson Player (`5` Exercise Types)** | Implemented | `multiple_choice`, `word_bank`, `match_pairs`, `fill_blank`, `type_answer`, progress & combo streak bars, mistake review loop, completion & campfire streak screens |
-| **Core** | **Gamification & Persistence** | Implemented | SQLite persistence for XP, gems, hearts (`30`-min lazy regen + `50` gem / `+1` practice refills), daily XP goal, calendar streaks + Streak Simulator, weekly leaderboard |
+| **Core** | **Gamification & Persistence** | Implemented | SQLite persistence for XP, gems, hearts (`30`-min lazy regen + `50` gem / `+1` practice refills), daily XP goal, calendar streaks + Streak Simulator, Bronze League leaderboard (by total XP) |
 | **Core** | **Seeded Content & Profile** | Implemented | Idempotent startup seeding (`seed.py`) with French (`160` exercises), German (`20` exercises), `@alex_learner` starter progress (`3` lessons, `65 XP`, `3`-day streak), `/profile` stats |
 | **Mocked** | **Allowed Placeholders** | Implemented | Single seeded learner auth, Super Duolingo, Streak Freeze, `Target Practice` / `Speak` / `Listen` / `Mistakes` / `Words` / `Stories`, social invites, mocked Settings sub-pages |
 | **Bonus** | **Exercise Audio (TTS + SFX)** | Implemented | Native `SpeechSynthesis` phrase playback + Web Audio chime SFX (`sound.ts`) |
@@ -64,7 +64,7 @@ It includes a complete **French** course (**6 units, 16 skills, 32 lessons, 160 
   - **Gamified Feedback**: Combo streak bar (`2 in a row`, gold sparkle bar at `5+`), streak celebration checkpoints (`3`/`5` in a row), exit guard modal (`ExitLessonModal`), mid-lesson out-of-hearts recovery (`OutOfHeartsModal`), and a two-step animated `LessonCompleteView` + campfire streak summary.
 - **Gamification & Account Screens**:
   - **Practice (`/practice`)**: `Target Practice` preview + interactive **2-question Heart Practice modal** (`HeartPracticeModal`) that awards **+1 heart** via the backend.
-  - **Leaderboards (`/leaderboard`)**: Live weekly XP leaderboard with `7` peer learners, `Promotion Zone` divider, live status emoji selector, and league shields.
+  - **Leaderboards (`/leaderboard`)**: Bronze League leaderboard ranked live by cumulative XP with `7` peer learners, `Promotion Zone` divider, live status emoji selector, and league shields.
   - **Quests (`/quests`)**: Daily XP goal progress and daily completion tracker backed by SQLite state.
   - **Shop (`/shop`)**: Real **Refill Hearts (`50 Gems`)** purchase plus mocked Super & Streak Freeze power-ups.
   - **Profile (`/profile`)**: Joined date, course flags, `2×2` live stats grid, and **5 tiered achievements** (`Wildfire`, `Sage`, `Champion`, `Scholar`, `Sharpshooter`) with expandable `View all`.
@@ -198,8 +198,8 @@ Every structural choice in this repository balances **clean code readability**, 
    - **Daily XP & Streaks (`streak_service.py`)**: Checks UTC calendar dates (`daily_xp_date` and `last_activity_date`) on read so yesterday's `daily_xp_today` resets automatically without a midnight background worker, while guarding against simulated future dates breaking real-time actions.
 
 7. **Derived Unlocking & Atomic Lesson Completion**
-   - **Derived locks (`path_service.py`)**: Rather than storing an `is_unlocked` column that can go out of sync, skill/lesson availability is calculated on the fly from `UserLessonProgress` using `selectinload` (fetching the full path in 3 bounded queries instead of N+1 loops).
-   - **Safe transactions (`lesson_service.py`)**: Completing a lesson upserts progress, awards XP/gems, updates streaks, flushes changes (`db.flush()`), unlocks earned achievements, and commits once atomically (`db.commit()`).
+   - **Derived locks (`path_service.py`)**: Rather than storing an `is_unlocked` column that can go out of sync, skill/lesson availability is calculated from `UserLessonProgress`. `get_learning_path()` loads the tree in 3 bounded queries via `selectinload`, while `is_lesson_unlocked()` checks ordered lesson IDs directly without rebuilding the full tree.
+   - **Safe transactions (`lesson_service.py`)**: Completing a lesson clamps reported totals to actual exercise counts, upserts progress, awards XP/gems, updates streaks, flushes changes (`db.flush()`), unlocks earned achievements, and commits once atomically (`db.commit()`).
 
 ### Frontend Decisions & Clean Code Refactors
 
@@ -239,7 +239,8 @@ Every structural choice in this repository balances **clean code readability**, 
 | **Single Demo Account** (`@alex_learner`) | Instant UX with zero signup friction for evaluation | No multi-user auth/cookies → slot JWT verification into `dependencies.py:get_current_user` |
 | **JSON columns on `Exercise`** | Single table covers all 5 exercise types with zero extra joins | Loose DB column typing → keep Python builder tests or add Pydantic union validation on write |
 | **Lazy Heart/Streak Evaluation** | Zero Celery/cron infrastructure needed | Cannot send push alerts while offline; requires user read/request to trigger state rollover |
-| **Client-Sent Lesson Totals** (`LessonCompleteRequest`) | Fast stateless completion flow | Relies on `POST /complete` count after `POST /check` grading → add a server `lesson_sessions` table for strict anti-cheat |
+| **Client-Sent Lesson Totals** (`LessonCompleteRequest`) | Fast stateless completion flow (with `total_count` clamped to lesson size and no `simulated_date` accepted publicly) | Relies on `POST /complete` count after `POST /check` grading → add a server `lesson_sessions` table for strict anti-cheat |
+| **Cumulative Leaderboard XP** (`User.xp`) | Instant Bronze League ranking across `7` peers via indexed `User.xp` | Scores represent all-time XP rather than 7-day rolling resets → add an `xp_events` table to compute weekly resets |
 | **Client-Side Fetching (`useUser`)** vs Server Components | Instant client HUD updates after mutations without full-page reloads | Initial frame shows loading owl briefly instead of SSR HTML data prefetch |
 | **Cohesive `~400–570`-line UI files** | Easy navigation with zero tiny-file bloat | If sub-views grow independently (e.g., Settings >10 tabs or HUD popovers gain independent API state), extract individual folders per feature |
 
@@ -269,7 +270,7 @@ Swagger docs are available locally at `http://127.0.0.1:8000/docs`.
 
 | Method & Endpoint | Description | Example Payload / Query |
 |---|---|---|
-| `GET /health` | Server health check (`{"status": "ok"}`) | — |
+| `GET / HEAD /health` | Server health check (`{"status": "ok"}`, accepts `HEAD` for UptimeRobot) | — |
 | `GET /api/users/me` | Active learner profile + lazy heart regen & live stats | — |
 | `PATCH /api/users/me/daily-goal` | Set daily XP goal (`10`–`200`) | `{"daily_xp_goal": 30}` |
 | `POST /api/users/me/hearts/refill` | Refill hearts (`gems` = full for 50 gems; `practice` = +1 heart) | `{"method": "gems" \| "practice"}` |
@@ -291,11 +292,11 @@ Swagger docs are available locally at `http://127.0.0.1:8000/docs`.
   - **First completion**: full `xp_reward` (`15–20 XP`) + `10` gems.
   - **Replay**: `max(5, xp_reward // 2)` (`7–10 XP`) + `5` gems.
 - **Tiered Achievements** (computed dynamically in [leaderboard_service.py](backend/app/services/leaderboard_service.py)):
-  - **Wildfire** (`streak_3`): `5` / `14` / `30` day streak tiers
+  - **Wildfire** (`streak_3`): `3` / `14` / `30` day streak tiers
   - **Sage** (`xp_100`): `100` / `250` / `500` XP tiers
-  - **Champion** (`first_lesson`): First lesson completed → Top 3 in Bronze League (`Silver` league badge threshold at `300 XP` in `user_service.py`)
-  - **Scholar** (`lessons_5`): `10` / `20` / `32` unique lessons completed
-  - **Sharpshooter** (`perfect_lesson`): `3` / `8` / `15` lessons finished with `100%` accuracy
+  - **Champion** (`first_lesson`): First lesson completed → Top 3 in Bronze League (`Silver` league threshold configurable via `settings.silver_league_xp_threshold = 300`)
+  - **Scholar** (`lessons_5`): `5` / `15` / `32` unique lessons completed
+  - **Sharpshooter** (`perfect_lesson`): `1` / `5` / `15` lessons finished with `100%` accuracy
 
 ---
 
@@ -306,7 +307,7 @@ Swagger docs are available locally at `http://127.0.0.1:8000/docs`.
 | Learning Path, 5 Exercise Types, Answer Grading & Lesson Replay | **Real backend + SQLite persistence** |
 | XP, Gems, Lazy Heart Regen, Heart Deduction & Refills | **Real backend + SQLite persistence** |
 | Daily XP Goal, Calendar Streaks & Streak Day Simulator | **Real backend + SQLite persistence** |
-| Course Switching (`French` ↔ `German`) & Weekly Leaderboard | **Real backend + SQLite persistence** |
+| Course Switching (`French` ↔ `German`) & Seeded Leaderboard (Cumulative XP) | **Real backend + SQLite persistence** |
 | `Practice for Hearts` 2-Question Quiz (`+1` Heart) | **Real backend + SQLite persistence** |
 | Dark/Light Mode, Sound/Animation/Listening Toggles & Status Emoji | **Persisted in browser `localStorage`** |
 | Account Auth (`@alex_learner`, `Log Out` notice) | **Simplified seeded demo account** |
@@ -315,8 +316,9 @@ Swagger docs are available locally at `http://127.0.0.1:8000/docs`.
 
 ### Assumptions Made
 - **Single Seeded Learner Session**: No sign-up/login gate blocks evaluators; API requests resolve `@alex_learner` (`user_id = 1`) cleanly via `dependencies.py:get_current_user`.
+- **Derived League, Top-3 Finishes & Single-Crown Mastery**: Rankings use cumulative `User.xp` rather than weekly reset buckets; `current_league` (`Silver` at `>= 300 XP`), `top_3_finishes` (`1` while currently Top 3), and `crowns` (`1` upon completing all lessons in a skill) are derived dynamically from current progress instead of historical tournament snapshots or 5-level crown grinding.
 - **UTC Calendar Boundaries**: Daily XP resets and streak rollovers compare UTC dates (`datetime.now(timezone.utc).date()`) consistently across server endpoints and tests.
-- **Exact CORS Origin Matching**: `CORS_ORIGINS` expects exact scheme + host URLs separated by commas **without trailing `/`** (e.g., `https://duolingo-clone-blond-one.vercel.app`).
+- **CORS Origin Formatting**: `CORS_ORIGINS` accepts comma-separated URLs and trims trailing `/` automatically in `config.py` (though omitting trailing `/` cleanly in Render is still recommended; starter `.env.example` files live in `backend/` and `frontend/`).
 - **Ephemeral Free-Tier SQLite Resets**: Using default SQLite on Render's free Web Service persists learner data while the instance stays up (kept warm via UptimeRobot `/health`), and re-seeds cleanly via `seed_database()` whenever Render redeploys or restarts a fresh container.
 - **Browser-Native Speech & Audio**: Spoken phrases use Web `SpeechSynthesis` and feedback chimes use Web Audio API with no external media CDN or API keys; devices without TTS voices still run all exercises normally.
 
@@ -344,7 +346,7 @@ This repository deploys with **Render** hosting the FastAPI + SQLite backend (`R
   - `NEXT_PUBLIC_API_URL` = `https://duolingo-clone-api-a1c9.onrender.com` *(no trailing `/`)*
 
 ### 3. Keep-Warm Monitor (Optional)
-- **UptimeRobot (`HTTP(s)`)**: Ping `https://duolingo-clone-api-a1c9.onrender.com/health` every `5 minutes` so the Render container remains warm during evaluation.
+- **UptimeRobot (`HTTP(s)`)**: Ping `https://duolingo-clone-api-a1c9.onrender.com/health` every `5 minutes` (supports `HEAD` and `GET`) so the Render container remains warm during evaluation.
 
 ---
 
