@@ -1,72 +1,67 @@
 # Duolingo Web App Clone
 
-A fullstack, gamified language-learning web application inspired by Duolingo Web, built with **Next.js 16 (App Router + TypeScript + Tailwind CSS v4)** on the frontend and **FastAPI + SQLAlchemy 2.0 + SQLite (WAL)** on the backend.
+A fullstack gamified language-learning web app inspired by Duolingo Web, built with **Next.js 16 (App Router, TypeScript, Tailwind CSS v4)** and **FastAPI (Python, SQLAlchemy 2.0, SQLite WAL)**.
 
-It features a complete interactive **French** curriculum (**6 units, 16 skills, 32 lessons, 160 exercises**) and a **German** starter course (**1 unit, 2 skills, 4 lessons, 20 exercises**) backed by persistent XP, hearts, streaks, daily goals, tiered achievements, weekly XP leaderboards, audio feedback, and full light/dark mode support.
+It includes a complete **French** course (**6 units, 16 skills, 32 lessons, 160 exercises**) and a **German** starter course (**1 unit, 2 skills, 4 lessons, 20 exercises**) — `180` exercises total — backed by real database persistence for XP, hearts, gems, streaks, daily goals, weekly leaderboards, and tiered achievements.
 
 ---
 
 ## Table of Contents
 
 1. [Key Features](#key-features)
-2. [Architecture Overview](#architecture-overview)
+2. [How Everything Connects](#how-everything-connects)
 3. [Project Structure](#project-structure)
-4. [Architecture & Design Decisions](#architecture--design-decisions)
-5. [Database Schema](#database-schema)
-6. [REST API Reference](#rest-api-reference)
-7. [Gamification & Progression Rules](#gamification--progression-rules)
-8. [Implemented vs. Mocked Features](#implemented-vs-mocked-features)
-9. [Local Setup & Running](#local-setup--running)
-10. [Verification & Test Suite](#verification--test-suite)
+4. [Architecture, Clean Code & Design Decisions](#architecture-clean-code--design-decisions)
+5. [Tradeoffs to Keep in Mind](#tradeoffs-to-keep-in-mind)
+6. [Database Schema](#database-schema)
+7. [REST API Reference](#rest-api-reference)
+8. [Gamification & Progression Rules](#gamification--progression-rules)
+9. [Real vs. Mocked Features](#real-vs-mocked-features)
+10. [Local Setup & Running Tests](#local-setup--running-tests)
+11. [License](#license)
 
 ---
 
 ## Key Features
 
-- **Winding Progressive Learning Path (`/`)**:
-  - Dynamically computed **Unit → Skill → Lesson** tree with progressive unlocking, completion rings, and Unit color themes (`#58CC02`, `#CE82FF`, `#00CD9C`, `#1CB0F6`, `#FF9600`, `#FF5CA8`).
-  - Dynamic sticky Unit Header that updates its title, unit number, color lip, and **Guidebook** as you scroll across units, plus milestone Chest/Trophy nodes, `Jump here?` preview modal, and scroll-to-top navigation.
-- **Full-Screen Interactive Lesson Player (`/lesson/[id]`)**:
+- **Winding Learning Path (`/`)**:
+  - Sequential **Unit → Skill → Lesson** progression computed live from completed lessons, with per-unit color themes (`#58CC02`, `#CE82FF`, `#00CD9C`, `#1CB0F6`, `#FF9600`, `#FF5CA8`).
+  - Dynamic sticky Unit Header that updates unit title, number, and **Guidebook** (`GuidebookView`) as you scroll down units, alongside milestone Chest/Trophy popovers, spinning `DuoOwl` path mascots, and a scroll-to-top button.
+  - Responsive across **mobile (`320px+`)** (sticky `StatsStrip`, bottom tab bar + `More` menu sheet), **tablet (`768px–1023px`)** (icon-only left rail), and **desktop (`1024px+`)** (full 3-column layout with scroll-then-pin `RightPanel`).
+- **Full-Screen Lesson Runner (`/lesson/[id]`)**:
   - Supports **5 interactive exercise types**:
-    1. `multiple_choice` — translation selection cards with spoken prompts
-    2. `word_bank` — interactive clickable word tiles with audio playback
-    3. `match_pairs` — live pair matching (validated pair-by-pair against the backend)
+    1. `multiple_choice` — translation selection with spoken target-language prompts
+    2. `word_bank` — interactive clickable word tiles with TTS audio on tap
+    3. `match_pairs` — pair matching verified live against the backend
     4. `fill_blank` — sentence completion with inline spoken option chips
-    5. `type_answer` — free-text typing with French accent, smart-quote, and punctuation normalization
-  - **Mistake Review Queue**: Incorrect exercises are tracked and re-queued at the end of the lesson with a `"Let's review the exercise(s) you missed!"` intro and `Previous mistake` badge.
-  - **Combo Streak & Feedback**: Gold progress bar sparkle mode at `5+` consecutive answers, cheering Duo checkpoint banner at `3`/`5` streak, exit confirmation guard (`ExitLessonModal`), mid-lesson out-of-hearts recovery (`OutOfHeartsModal`), and a two-step animated `LessonCompleteView` celebration + streak calendar.
-- **Persistent Gamification Pages**:
-  - **Practice (`/practice`)**: `Target Practice` preview + interactive **2-question Heart Practice quiz** (`HeartPracticeModal`) that awards **+1 heart** via the API.
-  - **Leaderboards (`/leaderboard`)**: Live weekly XP rankings alongside `7` seeded peer learners, promotion zone divider, status emoji picker, and league tier shields.
-  - **Quests (`/quests`)**: Daily XP goal progress bar + daily practice status driven directly by backend metrics.
-  - **Shop (`/shop`)**: Live **Refill Hearts (`50 Gems`)** transaction alongside mocked Super & Streak Freeze cards.
-  - **Profile (`/profile`)**: Live joined date, enrolled course flags, `2×2` statistics grid, and **5 tiered achievements** (`Wildfire`, `Sage`, `Champion`, `Scholar`, `Sharpshooter`) with expandable `View all`.
-  - **Settings (`/settings`)**: Persistent Dark/Light appearance, sound/animation/motivational/listening toggles, Daily XP goal updates (`10`, `20`, `30`, `50` XP), course switching (`French` ↔ `German`), mocked settings sub-tabs, and a **Streak Day Simulator (`+1 day`, `+2 missed days`, `Sync Today`)** for deterministic QA testing.
+    5. `type_answer` — free-text typing that forgives missing accents, punctuation, and smart quotes
+  - **Mistake Review Loop**: Missed exercises are saved and re-asked at the end of the lesson with a `"Previous mistake"` badge before finishing.
+  - **Gamified Feedback**: Combo streak bar (`2 in a row`, gold sparkle bar at `5+`), streak celebration checkpoints (`3`/`5` in a row), exit guard modal (`ExitLessonModal`), mid-lesson out-of-hearts recovery (`OutOfHeartsModal`), and a two-step animated `LessonCompleteView` + campfire streak summary.
+- **Gamification & Account Screens**:
+  - **Practice (`/practice`)**: `Target Practice` preview + interactive **2-question Heart Practice modal** (`HeartPracticeModal`) that awards **+1 heart** via the backend.
+  - **Leaderboards (`/leaderboard`)**: Live weekly XP leaderboard with `7` peer learners, `Promotion Zone` divider, live status emoji selector, and league shields.
+  - **Quests (`/quests`)**: Daily XP goal progress and daily completion tracker backed by SQLite state.
+  - **Shop (`/shop`)**: Real **Refill Hearts (`50 Gems`)** purchase plus mocked Super & Streak Freeze power-ups.
+  - **Profile (`/profile`)**: Joined date, course flags, `2×2` live stats grid, and **5 tiered achievements** (`Wildfire`, `Sage`, `Champion`, `Scholar`, `Sharpshooter`) with expandable `View all`.
+  - **Settings (`/settings`)**: Working `Preferences` (Sound, Animations, Motivational messages, Listening, Dark/Light mode), `Daily XP Goal` (`10`/`20`/`30`/`50`), `Courses` switcher (`French` ↔ `German`), mocked sub-pages (`Profile`, `Notifications`, `Privacy`, `Subscription`, `Help`), and a **Streak Day Simulator** (`+1 Day`, `+2 Missed Days`, `Sync Today`) to test streak progression immediately.
 
 ---
 
-## Architecture Overview
+## How Everything Connects
 
 ```text
-┌────────────────────────────────────────────────────────────────────────────┐
-│                        Frontend (Next.js 16 + React 19)                    │
-│  src/app/(main)/* (3-col App Shell)      src/app/lesson/[id] (Full-screen) │
-│        │                                        │                          │
-│        └──────────► UserContext ◄─────── useLessonPlayer                   │
-│                          │                      │                          │
-│                          └──────► src/lib/api.ts (no-store REST client)    │
-└─────────────────────────────────────────────────┼──────────────────────────┘
-                                                  │ HTTP + JSON (CORS)
-┌─────────────────────────────────────────────────┼──────────────────────────┐
-│                         Backend (FastAPI + SQLAlchemy 2.0)                 │
-│  app/routers/* (Thin HTTP validation & DI)                                 │
-│        │                                                                   │
-│        ├──► app/exceptions.py + @app.exception_handler(AppError)           │
-│        └──► app/services/* (lesson, path, hearts, streak, user, lb)        │
-│                   │                                                        │
-│                   ▼                                                        │
-│             app/models.py ──► SQLite (duolingo.db, WAL + PRAGMA FK)        │
-└────────────────────────────────────────────────────────────────────────────┘
+Browser (Next.js 16 + React 19)
+ ├── (main)/* routes ──► 3-column shell (LeftSidebar + <main> + StatsStrip/RightPanel)
+ └── lesson/[id]     ──► Full-screen lesson player (useLessonPlayer hook)
+         │
+         ▼  fetch(..., { cache: "no-store" }) via src/lib/api.ts
+FastAPI Backend (Python 3.12)
+ ├── app/routers/*        ──► Thin HTTP endpoints (validate inputs + inject user/db)
+ ├── app/exceptions.py    ──► Converts AppError subclasses into JSON responses once
+ └── app/services/*       ──► Core business rules (hearts, streaks, path, grading, XP)
+         │
+         ▼  SQLAlchemy 2.0 ORM
+SQLite (backend/duolingo.db with WAL mode + foreign keys ON)
 ```
 
 ---
@@ -76,68 +71,66 @@ It features a complete interactive **French** curriculum (**6 units, 16 skills, 
 ```text
 duolingo-clone/
 ├── .gitignore
+├── LICENSE
 ├── README.md
 ├── backend/
 │   ├── requirements.txt
-│   ├── app/
-│   │   ├── main.py                      # FastAPI entrypoint, CORS, lifespan seeding, AppError handler
-│   │   ├── config.py                    # Settings & constants (BASE_DIR DB path, hearts, XP defaults)
-│   │   ├── database.py                  # SQLAlchemy engine, SQLite WAL + FK PRAGMAs, get_db dependency
-│   │   ├── dependencies.py              # Current seeded learner resolver (get_current_user)
-│   │   ├── exceptions.py                # Domain exceptions (AppError, BadRequestError, ForbiddenError, NotFoundError)
-│   │   ├── models.py                    # 9 SQLAlchemy ORM models
-│   │   ├── schemas.py                   # Strict Pydantic v2 request/response schemas
-│   │   ├── seed.py                      # Idempotent DB seeder + additive curriculum/achievement sync
-│   │   ├── data/
-│   │   │   ├── exercise_builders.py     # Shared builders (mcq, bank, match, blank, type_answer)
-│   │   │   ├── french_course.py         # 6 units, 16 skills, 32 lessons, 160 exercises
-│   │   │   ├── german_course.py         # 1 unit, 2 skills, 4 lessons, 20 exercises
-│   │   │   └── gamification.py          # Achievement definitions & 7 leaderboard competitors
-│   │   ├── routers/
-│   │   │   ├── users.py                 # /api/users/me* profile, goal, hearts, streak sim, course switch
-│   │   │   ├── path.py                  # /api/path progressive skill tree
-│   │   │   ├── lessons.py               # /api/lessons/{id}, /check, /complete
-│   │   │   └── leaderboard.py           # /api/leaderboard & /api/achievements
-│   │   └── services/
-│   │       ├── hearts_service.py        # Lazy O(1) 30-min regen, deduction, gem/practice refill
-│   │       ├── streak_service.py        # Lazy calendar-date XP & streak transitions + simulator
-│   │       ├── path_service.py          # 3-query eager loading & derived lock/completion status
-│   │       ├── lesson_service.py        # Unicode answer normalization, grading, atomic completion
-│   │       ├── user_service.py          # Profile assembly, daily goal, course switching
-│   │       └── leaderboard_service.py   # Leaderboard ranking & tiered achievement computation
-│   └── tests/
-│       ├── test_api.py                  # End-to-end HTTP integration tests (temp SQLite per test)
-│       └── test_services.py             # Unit tests for hearts, streaks, unlocking, exercise grading
+│   ├── tests/
+│   │   ├── test_api.py                  # FastAPI HTTP endpoint & error integration tests
+│   │   └── test_services.py             # Hearts, streaks, path unlocking & grading unit tests
+│   └── app/
+│       ├── main.py                      # App startup, lifespan seeding, CORS, global AppError handler
+│       ├── config.py                    # Centralized settings (BASE_DIR DB path, hearts, XP defaults)
+│       ├── database.py                  # SQLAlchemy engine, SQLite WAL + FK PRAGMAs, get_db dependency
+│       ├── dependencies.py              # Single active-user resolver (get_current_user)
+│       ├── exceptions.py                # Shared HTTP domain errors (400, 403, 404)
+│       ├── models.py                    # All 9 relational database tables in one clean module
+│       ├── schemas.py                   # Strict Pydantic v2 API contracts (hides answer_json)
+│       ├── seed.py                      # Idempotent startup seeder & non-destructive curriculum sync
+│       ├── data/                        # Static seed content separated from DB logic
+│       │   ├── exercise_builders.py     # Factory helpers preventing malformed drill payloads
+│       │   ├── french_course.py         # 6 units, 16 skills, 32 lessons, 160 exercises
+│       │   ├── german_course.py         # 1 unit, 2 skills, 4 lessons, 20 exercises
+│       │   └── gamification.py          # 5 achievements + 7 leaderboard competitors
+│       ├── routers/                     # Thin API routes (20–68 lines each)
+│       │   ├── users.py
+│       │   ├── path.py
+│       │   ├── lessons.py
+│       │   └── leaderboard.py
+│       └── services/                    # Pure testable business logic
+│           ├── hearts_service.py
+│           ├── streak_service.py
+│           ├── path_service.py
+│           ├── lesson_service.py
+│           ├── user_service.py
+│           └── leaderboard_service.py
 └── frontend/
-    ├── package.json
-    ├── next.config.ts
-    ├── tsconfig.json
     └── src/
         ├── app/
-        │   ├── globals.css              # Tailwind v4 setup, light/dark CSS tokens, keyframes
-        │   ├── icon.svg                 # Custom green Duolingo owl app icon
-        │   ├── layout.tsx               # Nunito Google Font + metadata + <UserProvider>
-        │   ├── (main)/                  # Route Group wrapping main pages with 3-column chrome
-        │   │   ├── layout.tsx           # LeftSidebar + <main> (mobile StatsStrip) + RightPanel
-        │   │   ├── page.tsx             # Home -> LearningPath
-        │   │   ├── practice/page.tsx    # Practice Hub + Target Practice + collections
-        │   │   ├── leaderboard/page.tsx # Weekly Bronze League standings
-        │   │   ├── quests/page.tsx      # Daily quests & monthly challenges
-        │   │   ├── shop/page.tsx        # Gem shop & power-ups
-        │   │   ├── profile/page.tsx     # Profile banner, 2x2 stats, tiered achievements
-        │   │   └── settings/page.tsx    # Preferences, daily goal, course switcher, streak simulator
+        │   ├── globals.css              # Tailwind v4 theme variables, dark mode, keyframes
+        │   ├── icon.svg                 # Green Duolingo owl browser favicon
+        │   ├── layout.tsx               # Nunito font + metadata + UserProvider
+        │   ├── (main)/                  # Main 3-column layout pages
+        │   │   ├── layout.tsx
+        │   │   ├── page.tsx             # Learning Path
+        │   │   ├── practice/page.tsx
+        │   │   ├── leaderboard/page.tsx
+        │   │   ├── quests/page.tsx
+        │   │   ├── shop/page.tsx
+        │   │   ├── profile/page.tsx
+        │   │   └── settings/page.tsx
         │   └── lesson/[id]/page.tsx     # Distraction-free lesson runner
-        ├── context/UserContext.tsx      # Global HUD state, title sync & useSyncExternalStore prefs
-        ├── hooks/useLessonPlayer.ts     # Lesson state machine, combo streak, review re-queue
+        ├── context/UserContext.tsx      # Global user HUD state, tab title sync & localStorage prefs
+        ├── hooks/useLessonPlayer.ts     # Lesson state machine, combo streak & review queue
         ├── lib/
-        │   ├── api.ts                   # Typed REST client (`cache: "no-store"`)
-        │   └── sound.ts                 # SpeechSynthesis TTS & synthesized Web Audio effects
-        ├── types/index.ts               # TypeScript contracts mirroring backend schemas
+        │   ├── api.ts                   # Single typed REST client
+        │   └── sound.ts                 # Browser SpeechSynthesis TTS + Web Audio chimes
+        ├── types/index.ts               # TypeScript contracts matching backend schemas
         └── components/
-            ├── exercises/               # 5 exercise components matching exercise_type union
+            ├── exercises/               # 5 exercise UI components
             ├── layout/                  # LeftSidebar, SidebarIcons, RightPanel, StatsStrip, StreakModal
             ├── lesson/                  # LessonCompleteView, LessonDialogs
-            ├── mascot/DuoOwl.tsx        # Multi-mood animated SVG owl mascot
+            ├── mascot/DuoOwl.tsx        # Self-contained animated SVG mascot
             ├── path/                    # LearningPath, SkillNode, GuidebookView
             ├── practice/                # HeartPracticeModal
             ├── settings/                # SettingsSubPages, SettingsNavCards
@@ -146,125 +139,164 @@ duolingo-clone/
 
 ---
 
-## Architecture & Design Decisions
+## Architecture, Clean Code & Design Decisions
 
-### 1. Backend Modularity: Thin Routers, Service Layer & Single `AppError` Pipeline
-- **Thin Routers (`15–68` lines each)**: Routers handle only FastAPI dependency injection (`get_db`, `get_current_user`), Pydantic input/output validation, and HTTP routing.
-- **No Unnecessary Repository Layer**: Domain rules sit in `app/services/*` using SQLAlchemy 2.0 `select(...)` directly rather than adding redundant one-line repository wrappers around `Session`.
-- **Global Domain Exception Handler (`exceptions.py` + `main.py`)**: Services raise typed domain exceptions (`BadRequestError`, `ForbiddenError`, `NotFoundError` extending `AppError`), translated once by `@app.exception_handler(AppError)` so routers stay clean without repetitive `try/except` boilerplate.
+Every structural choice in this repository balances **clean code readability**, **modularity**, and **practicality without over-engineering**:
 
-### 2. SQLite + WAL Mode Anchored via `BASE_DIR`
-- **Zero-Dependency Portability**: Using SQLite (`backend/duolingo.db`) lets evaluators boot the backend immediately without running Postgres or Docker, while `DATABASE_URL` remains overridable via environment variable.
-- **Concurrency & Integrity (`database.py`)**: Every SQLite connection runs `PRAGMA foreign_keys=ON` (off by default in SQLite) and `PRAGMA journal_mode=WAL` so concurrent browser reads do not lock writes.
-- **Directory-Independent Path (`config.py`)**: `DEFAULT_DB_URL` resolves from `Path(__file__).resolve().parent.parent`, preventing accidental duplicate SQLite files when commands run from repo root vs `backend/`.
+### Backend Decisions
 
-### 3. Cohesive Single `models.py` and `schemas.py`
-- Keeping ORM tables in one module (`models.py`) avoids circular `relationship()` imports across courses, lessons, progress, and users.
-- Keeping API contracts in `schemas.py` preserves strict server-to-client parity (`UserProfileOut`, `LessonDetailOut`, etc.), and `ExerciseOut` intentionally omits `answer_json` so lesson answers cannot be inspected in browser DevTools during `GET /api/lessons/{id}`.
+1. **Thin Routers + Service Layer + Global `AppError` (Why No `repository/` or `controller/` Folders?)**
+   - **What we did**: Kept routers (`app/routers/*.py`) tiny (`20–68` lines) so they only validate inputs via Pydantic and inject dependencies (`get_db`, `get_current_user`). All business rules live cleanly in `app/services/*`.
+   - **Global error handling (`exceptions.py` + `main.py`)**: Instead of repeating `try/except HTTPException` in every route, services simply raise `BadRequestError` (`400`), `ForbiddenError` (`403`), or `NotFoundError` (`404`), and one `@app.exception_handler(AppError)` formats the JSON response consistently.
+   - **Why no Repository/Controller folders**: On a 9-table SQLite app, wrapping SQLAlchemy `Session` inside extra repository classes would just add trivial one-line pass-through files. Keeping queries cleanly inside focused service functions gives us strong separation of concerns and easy unit testing with zero unnecessary boilerplate.
 
-### 4. Polymorphic `Exercise` Table with JSON Payloads
-- Instead of 5 sparse subtype tables or 5-way joins, `Exercise` stores `exercise_type` plus structured `payload_json` and `answer_json`.
-- `backend/app/data/exercise_builders.py` enforces consistent payload shapes via factory helpers (`mcq`, `bank`, `match`, `blank`, `type_answer`), while `lesson_service.py` grades each type safely including `unicodedata.normalize("NFKD", ...)` accent folding and smart-quote handling for French/German keyboards.
+2. **Why `models.py` and `schemas.py` Stay Single Files (Instead of Nested Folders)**
+   - **ORM Models (`models.py`, 191 lines)**: All 9 relational tables (`Course → Unit → Skill → Lesson → Exercise`, plus `User`, progress, and achievements) reference each other via foreign keys and relationships. Keeping them in one cohesive file completely avoids circular import bugs and removes the need for `__init__.py` re-export files.
+   - **API Schemas (`schemas.py`, 186 lines)**: Kept separate from `models.py` so database columns (like `answer_json` or `hearts_updated_at`) are never accidentally returned to the browser. Keeping them in one flat file keeps API inputs and outputs scannable in seconds.
 
-### 5. Derived Unlocking & Atomic Lesson Completion
-- **No Mutable `is_unlocked` Column**: Skill and lesson lock state is computed dynamically in `path_service.py` from `UserLessonProgress` (with a `UniqueConstraint("user_id", "lesson_id")` upsert per replay). `get_learning_path()` uses `selectinload(Unit.skills).selectinload(Skill.lessons)` so full-path rendering executes in 3 bounded queries rather than N+1 loops.
-- **Transactional Integrity**: `complete_lesson()` runs progress upsert, XP/gem rewards, streak update, `db.flush()`, and achievement unlocking inside one transaction before `db.commit()`.
+3. **Why Course Data Was Split Out of `seed.py` (`app/data/` + `exercise_builders.py`)**
+   - Originally keeping all seeded exercises inside `seed.py` made the file way too long and mixed data with database logic.
+   - Moving curriculum definitions into `french_course.py`, `german_course.py`, and `gamification.py`, and creating shared DRY builder helpers (`mcq`, `blank`, `bank`, `match`, `type_answer`) inside `exercise_builders.py` prevents typo drift across all `180` seeded exercises and keeps `seed.py` short and readable.
+   - **Idempotent Seeding + Safe Sync**: Running `seed_database()` on startup skips re-creating users if the DB already exists, and safely inserts only missing units, skills, lessons, or achievement titles (`_sync_missing_curriculum`, `_sync_achievements`) without erasing active user progress.
 
-### 6. Lazy Timestamp-Driven Hearts & Calendar Streaks (Zero Cron Jobs)
-- **Heart Regeneration (`hearts_service.py`)**: `refresh_hearts()` computes `elapsed_seconds // (30 * 60)` `O(1)` on demand and advances `hearts_updated_at` in exact `30`-minute increments so partial waiting progress is preserved across requests.
-- **Calendar Daily Goals & Streaks (`streak_service.py`)**: Daily XP (`get_effective_daily_xp`) and streak expiration (`get_effective_streak`) resolve lazily by comparing UTC calendar dates (`daily_xp_date` / `last_activity_date`), with a future-date guard so simulated dates in Settings don't break real-time submissions.
-- **Note on Read Endpoints**: `GET /api/users/me` and lesson loads commit only when `db.is_modified(user)` is `True` after lazy regeneration.
+4. **One `exercises` Table with JSON Columns (`payload_json`, `answer_json`)**
+   - Instead of maintaining 5 separate exercise subtype tables joined across every lesson request, `Exercise` uses an `exercise_type` discriminator plus JSON columns.
+   - `ExerciseOut` leaves out `answer_json` completely when sending lessons to the frontend, so learners cannot inspect correct answers in browser DevTools.
+   - Answer grading (`_normalize_text` in `lesson_service.py`) uses `unicodedata.normalize("NFKD", ...)` so standard keyboards pass French/German answers naturally even if accents or curly apostrophes (`’`) are omitted.
 
-### 7. Idempotent Database Seeder with Additive Curriculum Sync
-- `seed_database()` runs inside FastAPI `lifespan` on startup.
-- If the DB is empty, it seeds both courses (`180` exercises), `5` achievements, starter learner `@alex_learner` (`65 XP`, `3-day streak`, `5 hearts`, `130 gems`, `15` daily XP today, first `3` French lessons pre-completed), and `7` leaderboard peers (`15–340 XP`).
-- If the DB already exists, `_sync_missing_curriculum()` and `_sync_achievements()` add newly introduced units/skills/lessons or metadata updates non-destructively without wiping existing user progress.
+5. **SQLite WAL Mode + `BASE_DIR` Path Anchoring (`config.py`, `database.py`)**
+   - Anchored the default DB path via `Path(__file__).resolve().parent.parent` (`backend/duolingo.db`) so launching `uvicorn` from either the root folder or `backend/` never creates duplicate empty databases.
+   - Enabled `PRAGMA foreign_keys=ON` (SQLite disables foreign-key enforcement by default) and `PRAGMA journal_mode=WAL` so reads and writes run smoothly side by side.
 
-### 8. Next.js Route Groups, Hydration-Safe Context & Audio Architecture
-- **App Router Route Groups**: `(main)/` applies the 3-column responsive layout (`LeftSidebar`, `<main>`, scroll-then-pin `RightPanel`), while `/lesson/[id]` renders full-screen outside `(main)/` for focus.
-- **Live Non-Cached REST Sync**: `api.ts` sets `cache: "no-store"` on all requests so HUD counters reflect database mutations immediately after lesson completions, refills, or course switches.
-- **Hydration-Safe Preferences (`UserContext.tsx`)**: Reads UI preferences (`darkMode`, `soundEffects`, `animations`, `motivationalMessages`, `listeningExercises`, `statusEmoji`) via React 19 `useSyncExternalStore`, toggling `.dark` cleanly on `<html>` (`@custom-variant dark` in `globals.css`).
-- **Scroll-Then-Pin Right Rail (`RightPanel.tsx`)**: Computes `sticky` top offset via `ResizeObserver` (`Math.min(0, window.innerHeight - el.offsetHeight)`) so the right rail scrolls naturally until footer links reach the bottom edge, then pins cleanly just like Duolingo Web.
-- **Zero External Media Failures**: Spoken phrases use browser `SpeechSynthesis` (`fr-FR` / `de-DE`), UI sound cues use synthesized Web Audio API oscillators (`sound.ts`), and the animated `DuoOwl` (`idle`, `happy`, `sad`, `pleading`, `celebrate`, `super`, `spin`) + sidebar icons are self-contained inline SVGs.
+6. **Lazy Heart & Streak Computation (No Background Cron Jobs)**
+   - **Hearts (`hearts_service.py`)**: Regenerates `1` heart per `30` minutes dynamically on request using `hearts_updated_at`. When regenerating hearts, timestamps advance in exact `30`-minute steps (never resetting to `now`) so partial waited minutes are preserved accurately.
+   - **Daily XP & Streaks (`streak_service.py`)**: Checks UTC calendar dates (`daily_xp_date` and `last_activity_date`) on read so yesterday's `daily_xp_today` resets automatically without a midnight background worker, while guarding against simulated future dates breaking real-time actions.
+
+7. **Derived Unlocking & Atomic Lesson Completion**
+   - **Derived locks (`path_service.py`)**: Rather than storing an `is_unlocked` column that can go out of sync, skill/lesson availability is calculated on the fly from `UserLessonProgress` using `selectinload` (fetching the full path in 3 bounded queries instead of N+1 loops).
+   - **Safe transactions (`lesson_service.py`)**: Completing a lesson upserts progress, awards XP/gems, updates streaks, flushes changes (`db.flush()`), unlocks earned achievements, and commits once atomically (`db.commit()`).
+
+### Frontend Decisions & Clean Code Refactors
+
+1. **Next.js App Router Route Groups + Focused Modularity**
+   - `(main)/` wraps normal navigation pages inside the 3-column shell (`LeftSidebar`, `<main>`, scroll-then-pin `RightPanel`), while `/lesson/[id]` sits outside `(main)/` for a distraction-free player.
+   - **Targeted Modular Splits**: Rather than splitting UI into dozens of tiny 20-line files or letting files grow unwieldy, components follow Single Responsibility:
+     - Split **`StatsStrip.tsx`** (4 HUD popovers) and **`SettingsNavCards.tsx`** out of `RightPanel.tsx` (reducing `RightPanel.tsx` from `952` → `481` lines).
+     - Split **`GuidebookView.tsx`** out of `LearningPath.tsx`, **`HeartPracticeModal.tsx`** out of `practice/page.tsx` (`450` → `333` lines), **`LessonDialogs.tsx`** out of `lesson/[id]/page.tsx`, and **`SidebarIcons.tsx`** cleanly alongside `LeftSidebar.tsx`.
+     - Shared **`DuoButton.tsx`**, **`Modal.tsx`**, **`api.ts`**, and **`ContinueFooter`** eliminate duplicated styles and fetch boilerplate across pages.
+
+2. **Real-Time Client Sync & Disabling Experimental `cacheComponents` (`next.config.ts`)**
+   - `api.ts` uses `cache: "no-store"` across all endpoints so hearts, XP, streaks, and course switches update instantaneously across the HUD.
+   - **Key Bug Fix**: We explicitly kept Next.js experimental `cacheComponents` disabled in `next.config.ts`, because React's `<Activity>` route hiding preserved stale `"Wait, don't go!"` exit modals when reopening a lesson.
+
+3. **Hydration-Safe Preferences & Zero External Asset Dependencies**
+   - `UserContext.tsx` reads `localStorage` preferences (`darkMode`, `soundEffects`, `animations`, `motivationalMessages`, `listeningExercises`, `statusEmoji`) through React 19's `useSyncExternalStore` so server HTML and initial client hydration always match cleanly without dark-mode flicker.
+   - Built `DuoOwl.tsx` (7 animated SVG moods), `SpeechSynthesis` TTS, and Web Audio chimes (`sound.ts`) completely natively so zero external MP3s, CDN images, or paid API keys are needed to run the app.
+
+4. **Why Certain Frontend Files Stay ~400–570 Lines (Cohesion Over Tiny-File Sprawl)**
+   - JSX markup with multi-line Tailwind utility classes naturally takes ~2–3× more lines than compact Python logic, so line count alone is not a modularity flaw when each file owns one clear concern:
+     - **`SettingsSubPages.tsx` (`568` lines)**: Groups `7` small mocked Settings sub-views (`40–70` lines each) plus their shared `ToggleSwitch` in one cohesive file instead of creating 7 tiny scatter-shot files.
+     - **`StatsStrip.tsx` (`459` lines)**: Keeps the 4 HUD popovers (`Course`, `Streak`, `Gems`, `Hearts`) together because they share a single `activePopover` state machine and hover-close timer.
+     - **`LearningPath.tsx` (`494` lines)**, **`RightPanel.tsx` (`481` lines)**, **`lesson/[id]/page.tsx` (`491` lines)**, and **`settings/page.tsx` (`405` lines)**: Act cleanly as state/layout coordinators while delegating exercises (`useLessonPlayer.ts` + 5 exercise components), dialogs (`LessonDialogs.tsx`), and sub-views (`GuidebookView.tsx`, `HeartPracticeModal.tsx`) to focused child modules.
+
+5. **Responsive Mobile & Tablet Engineering (`320px` to Desktop)**
+   - **Zero horizontal scroll (`min-w-0` + `overflow-x: clip`)**: Added `min-w-0` on `<main>` and its flex wrapper alongside `overflow-x: clip` on `html` and the app shell (preserving `position: sticky` while keeping `320px` viewports overflow-free).
+   - **Counter-shifted S-curve popovers**: Staggered `SkillNode`, Chest, and Trophy popovers stay centered (`max-sm:` counter-offset + CSS variable caret offset) so nodes near screen edges (`-68px`) never clip off small phones.
+   - **Adaptive Chrome**: `md+` shows the sidebar/icon rail; `< md` switches to a fixed bottom tab bar with a `More` drawer and sticky top `StatsStrip`; modals clamp to `max-h-[90vh]` for short viewports.
+
+---
+
+## Tradeoffs to Keep in Mind
+
+| Decision Made | Benefit Today | Tradeoff / Production Upgrade Path |
+|---|---|---|
+| **SQLite + WAL** instead of Postgres | Zero setup; works out of the box with 1 file | Single-writer lock under heavy traffic → switch `DATABASE_URL` env var to PostgreSQL |
+| **Single Demo Account** (`@alex_learner`) | Instant UX with zero signup friction for evaluation | No multi-user auth/cookies → slot JWT verification into `dependencies.py:get_current_user` |
+| **JSON columns on `Exercise`** | Single table covers all 5 exercise types with zero extra joins | Loose DB column typing → keep Python builder tests or add Pydantic union validation on write |
+| **Lazy Heart/Streak Evaluation** | Zero Celery/cron infrastructure needed | Cannot send push alerts while offline; requires user read/request to trigger state rollover |
+| **Client-Sent Lesson Totals** (`LessonCompleteRequest`) | Fast stateless completion flow | Relies on `POST /complete` count after `POST /check` grading → add a server `lesson_sessions` table for strict anti-cheat |
+| **Client-Side Fetching (`useUser`)** vs Server Components | Instant client HUD updates after mutations without full-page reloads | Initial frame shows loading owl briefly instead of SSR HTML data prefetch |
+| **Cohesive `~400–570`-line UI files** | Easy navigation with zero tiny-file bloat | If sub-views grow independently (e.g., Settings >10 tabs or HUD popovers gain independent API state), extract individual folders per feature |
 
 ---
 
 ## Database Schema
 
-Defined in [backend/app/models.py](file:///c:/Projects/duolingo-clone/backend/app/models.py):
+Defined in [backend/app/models.py](backend/app/models.py):
 
 | Table | Key Columns & Constraints | Purpose |
 |---|---|---|
-| `courses` | `id`, `slug` (unique, indexed), `title`, `language_code`, `flag_emoji`, `is_active` | Top-level language courses (`french`, `german`) |
-| `units` | `id`, `course_id` (FK), `title`, `description`, `order_index`, `color_hex` (`uq_unit_order`) | Visual curriculum sections & color bands |
-| `skills` | `id`, `unit_id` (FK), `title`, `description`, `icon_name`, `order_index` (`uq_skill_order`) | Path nodes grouping sequential lessons |
-| `lessons` | `id`, `skill_id` (FK), `title`, `lesson_number`, `xp_reward` (`uq_lesson_number`) | Playable units (2 lessons per skill, 15 XP default) |
-| `exercises` | `id`, `lesson_id` (FK), `order_index`, `exercise_type`, `instruction`, `prompt`, `audio_text`, `hint`, `payload_json`, `answer_json` (`uq_exercise_order`) | Interactive drills stored as typed JSON payloads |
-| `users` | `id`, `username` (unique), `display_name`, `avatar_color`, `active_course_id` (`SET NULL`), `xp` (indexed), `gems`, `hearts`, `hearts_updated_at`, `streak_days`, `longest_streak`, `last_activity_date`, `daily_xp_goal`, `daily_xp_today`, `daily_xp_date`, `created_at` | Learner profile & gamification state |
-| `user_lesson_progress` | `id`, `user_id` (FK), `lesson_id` (FK), `completed_at`, `best_score`, `attempts` (`uq_user_lesson`) | Completed lessons & high-water accuracy |
-| `achievements` | `id`, `code` (unique), `title`, `description`, `icon_name` | Badge catalog (`Wildfire`, `Sage`, `Champion`, `Scholar`, `Sharpshooter`) |
-| `user_achievements` | `id`, `user_id` (FK), `achievement_id` (FK), `unlocked_at` (`uq_user_achievement`) | Unlocked learner badges |
+| `courses` | `id`, `slug` (unique), `title`, `language_code`, `flag_emoji`, `is_active` | Language courses (`french`, `german`) |
+| `units` | `id`, `course_id` (FK), `title`, `description`, `order_index`, `color_hex` (`uq_unit_order`) | Curriculum units & banner colors |
+| `skills` | `id`, `unit_id` (FK), `title`, `description`, `icon_name`, `order_index` (`uq_skill_order`) | Winding path skill circles |
+| `lessons` | `id`, `skill_id` (FK), `title`, `lesson_number`, `xp_reward` (`uq_lesson_number`) | Individual lessons (`2` per skill) |
+| `exercises` | `id`, `lesson_id` (FK), `order_index`, `exercise_type`, `instruction`, `prompt`, `audio_text`, `hint`, `payload_json`, `answer_json` (`uq_exercise_order`) | Exercises (`5` per lesson) |
+| `users` | `id`, `username` (unique), `display_name`, `avatar_color`, `active_course_id` (`SET NULL`), `xp` (indexed), `gems`, `hearts`, `hearts_updated_at`, `streak_days`, `longest_streak`, `last_activity_date`, `daily_xp_goal`, `daily_xp_today`, `daily_xp_date`, `created_at` | Learner profile & HUD metrics |
+| `user_lesson_progress` | `id`, `user_id` (FK), `lesson_id` (FK), `completed_at`, `best_score`, `attempts` (`uq_user_lesson`) | Completed lessons & best scores (upserted on replay) |
+| `achievements` | `id`, `code` (unique), `title`, `description`, `icon_name` | Badge catalog |
+| `user_achievements` | `id`, `user_id` (FK), `achievement_id` (FK), `unlocked_at` (`uq_user_achievement`) | Unlocked badges per learner |
 
 ---
 
 ## REST API Reference
 
-Interactive Swagger docs are available when running locally at `http://127.0.0.1:8000/docs`.
+Swagger docs are available locally at `http://127.0.0.1:8000/docs`.
 
-| Method & Endpoint | Description | Request Body / Params |
+| Method & Endpoint | Description | Example Payload / Query |
 |---|---|---|
-| `GET /health` | Liveness probe (`{"status": "ok"}`) | — |
+| `GET /health` | Server health check (`{"status": "ok"}`) | — |
 | `GET /api/users/me` | Active learner profile + lazy heart regen & live stats | — |
-| `PATCH /api/users/me/daily-goal` | Update daily XP target (`10`, `20`, `30`, `50`) | `{"daily_xp_goal": 30}` |
-| `POST /api/users/me/hearts/refill` | Refill hearts (`gems` costs 50 for full; `practice` grants +1) | `{"method": "gems" \| "practice"}` |
-| `POST /api/users/me/streak/simulate` | Advance streak clock for testing (`1` = next day, `2` = missed day reset) | `{"days_ahead": 1}` |
+| `PATCH /api/users/me/daily-goal` | Set daily XP goal (`10`–`200`) | `{"daily_xp_goal": 30}` |
+| `POST /api/users/me/hearts/refill` | Refill hearts (`gems` = full for 50 gems; `practice` = +1 heart) | `{"method": "gems" \| "practice"}` |
+| `POST /api/users/me/streak/simulate` | Simulate `days_ahead` (`0–30`) to test streak progression/resets | `{"days_ahead": 1}` |
 | `PUT /api/users/me/course` | Switch active course (`french` ↔ `german`) | `{"course_id": 2}` |
-| `GET /api/path` | Active course tree (`units -> skills -> lessons`) + available courses | — |
-| `GET /api/lessons/{lesson_id}` | Fetch lesson exercises (answers omitted; `403` if locked) | Path `lesson_id` |
-| `POST /api/lessons/{lesson_id}/check` | Grade single exercise or single pair; deducts 1 heart on wrong submit | `{"exercise_id": 1, "answer": ...}` |
+| `GET /api/path` | Active course tree (`units → skills → lessons`) + available courses | — |
+| `GET /api/lessons/{lesson_id}` | Fetch lesson exercises (`answer_json` omitted; `403` if locked) | — |
+| `POST /api/lessons/{lesson_id}/check` | Grade one exercise or match pair; deducts 1 heart on wrong answer | `{"exercise_id": 1, "answer": ...}` |
 | `POST /api/lessons/{lesson_id}/complete` | Complete lesson atomically, award XP/gems, update streak & badges | `{"correct_count": 5, "total_count": 5}` |
-| `GET /api/leaderboard` | Ranked learners by XP + current learner rank | Query `limit` (`1–100`, default `20`) |
-| `GET /api/achievements` | All achievements with live computed `level`, `progress`, `target` | — |
+| `GET /api/leaderboard` | Ranked XP leaderboard + current user's rank | `?limit=20` (`1–100`) |
+| `GET /api/achievements` | All achievements with dynamic tier `level`, `progress`, `target` | — |
 
 ---
 
 ## Gamification & Progression Rules
 
-- **Hearts**: Max `5` hearts; wrong answers deduct `1` heart and start a `30`-minute lazy recovery timer (`hearts == 0` blocks checking answers until refilled via `50` gems or `+1` Practice).
+- **Hearts**: Max `5` hearts; wrong submits deduct `1` heart and start a `30`-minute recovery timer. At `0` hearts, `POST /check` blocks answers until you refill via **50 Gems** (`Shop` / HUD) or **+1 Practice** (`Practice Hub` / mid-lesson dialog).
 - **XP & Gems**:
-  - First completion of a lesson: full `xp_reward` (`15–20 XP`) + `10` gems.
-  - Replaying a completed lesson: `max(5, xp_reward // 2)` (`7–10 XP`) + `5` gems.
-- **Tiered Achievements**:
-  - **Wildfire** (`streak_3`): `5` / `14` / `30` day streaks
-  - **Sage** (`xp_100`): `100` / `250` / `500` XP
-  - **Champion** (`first_lesson`): First lesson completed / Top 3 in Bronze League
-  - **Scholar** (`lessons_5`): `10` / `20` / `32` unique lessons
-  - **Sharpshooter** (`perfect_lesson`): `3` / `8` / `15` lessons finished at `100%` accuracy
+  - **First completion**: full `xp_reward` (`15–20 XP`) + `10` gems.
+  - **Replay**: `max(5, xp_reward // 2)` (`7–10 XP`) + `5` gems.
+- **Tiered Achievements** (computed dynamically in [leaderboard_service.py](backend/app/services/leaderboard_service.py)):
+  - **Wildfire** (`streak_3`): `5` / `14` / `30` day streak tiers
+  - **Sage** (`xp_100`): `100` / `250` / `500` XP tiers
+  - **Champion** (`first_lesson`): First lesson completed → Top 3 in Bronze League (`Silver` league badge threshold at `300 XP` in `user_service.py`)
+  - **Scholar** (`lessons_5`): `10` / `20` / `32` unique lessons completed
+  - **Sharpshooter** (`perfect_lesson`): `3` / `8` / `15` lessons finished with `100%` accuracy
 
 ---
 
-## Implemented vs. Mocked Features
+## Real vs. Mocked Features
 
-| Area | Behavior in This App |
+| Feature Area | Implementation Status |
 |---|---|
-| Learning path, 5 exercise types, grading & lesson completion | **Real backend + SQLite persistence** |
-| XP, gems, hearts regen/deduction/refill, daily goal & calendar streaks | **Real backend + SQLite persistence** |
-| Multi-course switching (`French` ↔ `German`) & Weekly Leaderboard | **Real backend + SQLite persistence** |
-| Dark mode, sound/animation toggles & status emoji | **Persisted client-side (`localStorage`)** |
-| Authentication | Simplified to a single pre-seeded demo account (`@alex_learner`); `Log Out` opens a Demo Account notice |
-| Super Duolingo, Shop `Unlimited Hearts` & `Streak Freeze` | Mocked UI cards with informative modal notices |
-| Practice Hub (`Target Practice`, `Speak`, `Listen`, `Mistakes`, `Words`, `Stories`) | Mocked placeholder cards + modals (`Practice for Hearts` is **real**) |
-| Social Friends (`Find friends`, `Invite friends`, `Friend Streaks`) & Monthly Quests | Mocked UI placeholders matching Duolingo Web layout |
+| Learning Path, 5 Exercise Types, Answer Grading & Lesson Replay | **Real backend + SQLite persistence** |
+| XP, Gems, Lazy Heart Regen, Heart Deduction & Refills | **Real backend + SQLite persistence** |
+| Daily XP Goal, Calendar Streaks & Streak Day Simulator | **Real backend + SQLite persistence** |
+| Course Switching (`French` ↔ `German`) & Weekly Leaderboard | **Real backend + SQLite persistence** |
+| `Practice for Hearts` 2-Question Quiz (`+1` Heart) | **Real backend + SQLite persistence** |
+| Dark/Light Mode, Sound/Animation/Listening Toggles & Status Emoji | **Persisted in browser `localStorage`** |
+| Account Auth (`@alex_learner`, `Log Out` notice) | **Simplified seeded demo account** |
+| Super Duolingo, Shop `Unlimited Hearts`, Shop `Streak Freeze` | **Mocked UI modals** |
+| Practice Cards (`Target Practice`, `Speak`, `Listen`, `Mistakes`, `Words`, `Stories`), `Find/Invite friends`, Monthly Quests | **Mocked UI cards with info modals** |
 
 ---
 
-## Local Setup & Running
+## Local Setup & Running Tests
 
 ### Prerequisites
 - **Python 3.12+**
 - **Node.js 20+** and **npm**
 
-### 1. Start the Backend API (`http://127.0.0.1:8000`)
+### 1. Start the Backend (`http://127.0.0.1:8000`)
 
 **Windows (PowerShell):**
 ```powershell
@@ -284,47 +316,43 @@ pip install -r requirements.txt
 uvicorn app.main:app --reload
 ```
 
-On first boot, FastAPI creates `backend/duolingo.db`, enables SQLite WAL mode, and runs `seed_database()`.
+FastAPI automatically initializes `backend/duolingo.db` and runs `seed_database()` on first boot.
 
 ### 2. Start the Frontend (`http://localhost:3000`)
 
-Open a second terminal:
+In a second terminal:
 ```bash
 cd frontend
 npm install
 npm run dev
 ```
 
-Open **[http://localhost:3000](http://localhost:3000)** in your browser.
+Visit **[http://localhost:3000](http://localhost:3000)**.
 
 ### Environment Variables (Optional)
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `DATABASE_URL` | `sqlite:///.../backend/duolingo.db` | Override SQLAlchemy database URL |
-| `CORS_ORIGINS` | `http://localhost:3000,http://127.0.0.1:3000` | Comma-separated allowed frontend origins |
-| `NEXT_PUBLIC_API_URL` | `http://127.0.0.1:8000` | Backend base URL used by `frontend/src/lib/api.ts` |
+| `DATABASE_URL` | `sqlite:///.../backend/duolingo.db` | Override SQLAlchemy DB URL |
+| `CORS_ORIGINS` | `http://localhost:3000,http://127.0.0.1:3000` | Allowed frontend origins |
+| `NEXT_PUBLIC_API_URL` | `http://127.0.0.1:8000` | Backend API base URL for Next.js |
 
----
-
-## Verification & Test Suite
-
-### Backend Tests (`pytest`)
-Integration tests isolate themselves using temporary per-test SQLite databases (`tmp_path`) without modifying your local `duolingo.db`:
+### Running Tests & Checks
 
 ```bash
-# Inside backend/ with venv activated
+# Backend (uses isolated temp SQLite files; never modifies dev duolingo.db)
+cd backend
 pytest -v
-```
 
-Covers:
-- `test_api.py`: `/health`, initial path state, full lesson completion unlocking subsequent units, global HTTP `403`/`404`/`400`/`422` errors, daily goal updates, streak simulation, and French ↔ German course switching.
-- `test_services.py`: Lazy `30`-minute heart regeneration preserving partial minutes, heart deduction/refill rules, streak increment/reset calendar rules, progressive skill/lesson unlocking, and all `5` exercise graders including accent/smart-quote normalization and replay XP scaling.
-
-### Frontend Checks
-```bash
+# Frontend
 cd frontend
 npx tsc --noEmit
 npm run lint
 npm run build
 ```
+
+---
+
+## License
+
+This project is licensed under the **MIT License** — see the [LICENSE](LICENSE) file for details.
