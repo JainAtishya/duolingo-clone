@@ -7,11 +7,13 @@ from app.models import Achievement, User, UserAchievement, UserLessonProgress
 from app.schemas import AchievementOut, LeaderboardEntryOut, LeaderboardOut
 from app.services.streak_service import get_effective_streak
 
+_ACHIEVEMENT_ORDER = ["streak_3", "xp_100", "first_lesson", "lessons_5", "perfect_lesson"]
+
 _ACHIEVEMENT_TIERS: dict[str, list[tuple[int, str]]] = {
     "streak_3": [
-        (3, "Reach a 3 day streak"),
-        (7, "Reach a 7 day streak"),
+        (5, "Reach a 5 day streak"),
         (14, "Reach a 14 day streak"),
+        (30, "Reach a 30 day streak"),
     ],
     "xp_100": [
         (100, "Earn 100 XP"),
@@ -23,14 +25,14 @@ _ACHIEVEMENT_TIERS: dict[str, list[tuple[int, str]]] = {
         (2, "Reach Top 3 in Bronze League"),
     ],
     "lessons_5": [
-        (5, "Complete 5 different lessons"),
-        (15, "Complete 15 different lessons"),
-        (30, "Complete 30 different lessons"),
+        (10, "Complete 10 different lessons"),
+        (20, "Complete 20 different lessons"),
+        (32, "Complete 32 different lessons"),
     ],
     "perfect_lesson": [
-        (1, "Finish a lesson with 100% accuracy"),
         (3, "Finish 3 lessons with 100% accuracy"),
-        (5, "Finish 5 lessons with 100% accuracy"),
+        (8, "Finish 8 lessons with 100% accuracy"),
+        (15, "Finish 15 lessons with 100% accuracy"),
     ],
 }
 
@@ -141,8 +143,11 @@ def get_user_achievements(db: Session, user: User) -> list[AchievementOut]:
         "perfect_lesson": perfect_lessons,
     }
 
+    order_rank = {code: i for i, code in enumerate(_ACHIEVEMENT_ORDER)}
+    ordered_achievements = sorted(all_achievements, key=lambda a: order_rank.get(a.code, 99))
+
     output: list[AchievementOut] = []
-    for ach in all_achievements:
+    for ach in ordered_achievements:
         metric = metrics_by_code.get(ach.code, 1 if ach.id in unlocked_at_by_id else 0)
         level, progress, target, tier_desc = _resolve_tier(ach.code, metric, ach.description)
         output.append(
