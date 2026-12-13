@@ -5,7 +5,8 @@
  * of Screen Recording 132620.mp4 (Personal Calendar + Streak Goal + Streak Society + Friends tab).
  */
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import { ChevronLeft, ChevronRight, Flag, Flame, Lock, Shield, UserPlus, X } from "lucide-react";
 import { DuoOwl } from "@/components/mascot/DuoOwl";
 import { DuoButton } from "@/components/ui/DuoButton";
@@ -54,19 +55,28 @@ export function StreakModal({
     return { year, month, firstWeekday, daysInMonth, monthLabel };
   }, [today, viewMonthOffset]);
 
-  if (!open) return null;
+  useEffect(() => {
+    if (!open) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [open, onClose]);
+
+  if (!open || typeof document === "undefined") return null;
 
   const todayKey = `${today.getFullYear()}-${today.getMonth()}-${today.getDate()}`;
   const goalPct = Math.min(100, Math.round((Math.min(streakDays, 7) / 7) * 100));
 
-  return (
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-[2px]"
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/55 p-3 backdrop-blur-[2px] sm:p-4"
     >
       <div className="animate-duo-pop no-scrollbar max-h-[90vh] w-full max-w-[460px] overflow-y-auto rounded-3xl border-2 border-[#E5E5E5] bg-white shadow-2xl dark:border-[#37464F] dark:bg-[#131F24]">
         {/* Orange Streak Header with PERSONAL | FRIENDS tabs */}
@@ -237,7 +247,7 @@ export function StreakModal({
           </div>
         ) : (
           /* Friends Tab matching frames 0:11-0:13 */
-          <div className="flex flex-col items-center p-8 text-center">
+          <div className="flex flex-col items-center p-5 text-center sm:p-8">
             <DuoOwl mood="happy" size={124} />
             <h3 className="mt-4 text-lg font-black text-[#3C3C3C] dark:text-[#F1F7FB]">
               Start Friend Streaks to make daily progress together!
@@ -262,6 +272,7 @@ export function StreakModal({
           </div>
         )}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

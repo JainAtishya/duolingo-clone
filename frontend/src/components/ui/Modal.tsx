@@ -6,6 +6,7 @@
  */
 
 import { useEffect, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 
 interface ModalProps {
@@ -34,16 +35,16 @@ export function Modal({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [open, onClose]);
 
-  if (!open) return null;
+  if (!open || typeof document === "undefined") return null;
 
-  return (
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-[2px]"
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/55 p-4 backdrop-blur-[2px]"
     >
       <div
         className={`animate-duo-pop no-scrollbar relative max-h-[90vh] w-full overflow-y-auto ${maxWidthClass} rounded-3xl border-2 border-[#E5E5E5] bg-white p-5 shadow-xl dark:border-[#37464F] dark:bg-[#1A2B32] sm:p-6`}
@@ -69,6 +70,7 @@ export function Modal({
         )}
         {children}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
