@@ -11,7 +11,7 @@ _ACHIEVEMENT_ORDER = ["streak_3", "xp_100", "first_lesson", "lessons_5", "perfec
 
 _ACHIEVEMENT_TIERS: dict[str, list[tuple[int, str]]] = {
     "streak_3": [
-        (5, "Reach a 5 day streak"),
+        (3, "Reach a 3 day streak"),
         (14, "Reach a 14 day streak"),
         (30, "Reach a 30 day streak"),
     ],
@@ -25,16 +25,32 @@ _ACHIEVEMENT_TIERS: dict[str, list[tuple[int, str]]] = {
         (2, "Reach Top 3 in Bronze League"),
     ],
     "lessons_5": [
-        (10, "Complete 10 different lessons"),
-        (20, "Complete 20 different lessons"),
+        (5, "Complete 5 different lessons"),
+        (15, "Complete 15 different lessons"),
         (32, "Complete 32 different lessons"),
     ],
     "perfect_lesson": [
-        (3, "Finish 3 lessons with 100% accuracy"),
-        (8, "Finish 8 lessons with 100% accuracy"),
+        (1, "Finish a lesson with 100% accuracy"),
+        (5, "Finish 5 lessons with 100% accuracy"),
         (15, "Finish 15 lessons with 100% accuracy"),
     ],
 }
+
+
+def get_user_rank(db: Session, user: User) -> int:
+    """Compute 1-based leaderboard rank by XP desc with deterministic user.id asc tie-breaking."""
+    ahead_count = (
+        db.scalar(
+            select(func.count(User.id)).where(
+                or_(
+                    User.xp > user.xp,
+                    and_(User.xp == user.xp, User.id < user.id),
+                )
+            )
+        )
+        or 0
+    )
+    return ahead_count + 1
 
 
 def _resolve_tier(code: str, metric: int, fallback_desc: str) -> tuple[int, int, int, str]:
@@ -82,18 +98,7 @@ def get_leaderboard(db: Session, current_user: User, limit: int = 20) -> Leaderb
         )
 
     if current_user_rank is None:
-        ahead_count = (
-            db.scalar(
-                select(func.count(User.id)).where(
-                    or_(
-                        User.xp > current_user.xp,
-                        and_(User.xp == current_user.xp, User.id < current_user.id),
-                    )
-                )
-            )
-            or 0
-        )
-        current_user_rank = ahead_count + 1
+        current_user_rank = get_user_rank(db, current_user)
 
     return LeaderboardOut(entries=entries, current_user_rank=current_user_rank)
 
@@ -121,18 +126,7 @@ def get_user_achievements(db: Session, user: User) -> list[AchievementOut]:
         )
         or 0
     )
-    ahead_count = (
-        db.scalar(
-            select(func.count(User.id)).where(
-                or_(
-                    User.xp > user.xp,
-                    and_(User.xp == user.xp, User.id < user.id),
-                )
-            )
-        )
-        or 0
-    )
-    rank = ahead_count + 1
+    rank = get_user_rank(db, user)
     streak_metric = max(get_effective_streak(user), user.longest_streak)
 
     metrics_by_code = {

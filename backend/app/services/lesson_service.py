@@ -245,8 +245,12 @@ def complete_lesson(
     if user.hearts <= 0:
         raise BadRequestError("Cannot complete a lesson with 0 hearts remaining.")
 
-    clamped_correct = min(correct_count, total_count)
-    accuracy = min(100, round((clamped_correct / total_count) * 100))
+    exercise_count = (
+        db.scalar(select(func.count(Exercise.id)).where(Exercise.lesson_id == lesson.id)) or 0
+    )
+    effective_total = min(total_count, exercise_count) if exercise_count > 0 else total_count
+    clamped_correct = min(correct_count, effective_total)
+    accuracy = min(100, round((clamped_correct / effective_total) * 100))
 
     existing = db.scalar(
         select(UserLessonProgress).where(

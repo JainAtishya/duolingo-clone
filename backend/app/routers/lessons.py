@@ -60,5 +60,4 @@ def finish_lesson(
         lesson_id,
         body.correct_count,
         body.total_count,
-        simulated_date=body.simulated_date,
     )

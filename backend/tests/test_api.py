@@ -68,6 +68,11 @@ def test_health_and_initial_state(client: TestClient) -> None:
 
     achievements = client.get("/api/achievements").json()
     assert len(achievements) == 5
+    streak_ach = next(a for a in achievements if a["code"] == "streak_3")
+    assert streak_ach["unlocked"] is True
+    assert streak_ach["level"] == 2
+    assert streak_ach["progress"] == 3
+    assert streak_ach["target"] == 14
 
 
 def test_full_lesson_http_flow_unlocks_next_unit(client: TestClient) -> None:

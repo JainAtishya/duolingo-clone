@@ -6,10 +6,12 @@ import pytest
 from sqlalchemy import create_engine, event
 from sqlalchemy.orm import Session
 
+from app.config import _parse_cors_origins
 from app.database import Base
 from app.exceptions import BadRequestError, ForbiddenError
 from app.models import Achievement, Course, Exercise, Lesson, Skill, Unit, User
 from app.services.hearts_service import deduct_heart, refill_hearts, refresh_hearts
+from app.services.leaderboard_service import get_user_rank
 from app.services.lesson_service import check_exercise_answer, complete_lesson, get_lesson_detail
 from app.services.path_service import get_learning_path, is_lesson_unlocked
 from app.services.streak_service import (
@@ -217,3 +219,18 @@ def test_lesson_loop_all_exercise_types_and_replay(db_session: Session) -> None:
     replay = complete_lesson(db_session, user, lesson_1.id, correct_count=5, total_count=5)
     assert replay.xp_earned == 7
     assert replay.newly_unlocked_achievements == []
+
+
+def test_get_user_rank_tie_breaking_and_cors_parsing(db_session: Session) -> None:
+    u1 = User(username="u_top", display_name="Top", xp=200)
+    u2 = User(username="u_tie_a", display_name="TieA", xp=100)
+    u3 = User(username="u_tie_b", display_name="TieB", xp=100)
+    db_session.add_all([u1, u2, u3])
+    db_session.commit()
+
+    assert get_user_rank(db_session, u1) == 1
+    assert get_user_rank(db_session, u2) == 2
+    assert get_user_rank(db_session, u3) == 3
+
+    parsed = _parse_cors_origins(" https://app.vercel.app/ , http://localhost:3000/ ")
+    assert parsed == ("https://app.vercel.app", "http://localhost:3000")

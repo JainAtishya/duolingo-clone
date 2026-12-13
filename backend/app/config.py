@@ -9,7 +9,9 @@ DEFAULT_DB_URL = f"sqlite:///{(BASE_DIR / 'duolingo.db').as_posix()}"
 
 
 def _parse_cors_origins(raw: str) -> tuple[str, ...]:
-    return tuple(origin.strip() for origin in raw.split(",") if origin.strip())
+    return tuple(
+        origin.strip().rstrip("/") for origin in raw.split(",") if origin.strip().rstrip("/")
+    )
 
 
 @dataclass(frozen=True)
@@ -27,6 +29,7 @@ class Settings:
     heart_refill_gem_cost: int = 50
     default_daily_xp_goal: int = 30
     default_user_id: int = 1
+    silver_league_xp_threshold: int = 300
 
 
 settings = Settings()

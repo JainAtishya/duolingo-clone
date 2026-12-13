@@ -1,6 +1,6 @@
 """Learner profile assembly and account action use-cases."""
 
-from sqlalchemy import and_, func, or_, select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.config import settings
@@ -8,6 +8,7 @@ from app.exceptions import NotFoundError
 from app.models import Course, User, UserAchievement, UserLessonProgress
 from app.schemas import UserProfileOut
 from app.services.hearts_service import refill_hearts, refresh_hearts
+from app.services.leaderboard_service import get_user_rank
 from app.services.streak_service import (
     get_effective_daily_xp,
     get_effective_streak,
@@ -33,19 +34,10 @@ def build_user_profile(db: Session, user: User) -> UserProfileOut:
         )
         or 0
     )
-    ahead_count = (
-        db.scalar(
-            select(func.count(User.id)).where(
-                or_(
-                    User.xp > user.xp,
-                    and_(User.xp == user.xp, User.id < user.id),
-                )
-            )
-        )
-        or 0
+    leaderboard_rank = get_user_rank(db, user)
+    current_league = (
+        "Silver" if user.xp >= settings.silver_league_xp_threshold else "Bronze"
     )
-    leaderboard_rank = ahead_count + 1
-    current_league = "Silver" if user.xp >= 300 else "Bronze"
 
     return UserProfileOut(
         id=user.id,

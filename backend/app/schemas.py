@@ -154,7 +154,6 @@ class LessonCompleteRequest(BaseModel):
 
     correct_count: int = Field(ge=0)
     total_count: int = Field(gt=0)
-    simulated_date: date | None = None
 
 
 class LessonCompleteResponse(BaseModel):

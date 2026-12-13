@@ -4,7 +4,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
 from app.exceptions import NotFoundError
-from app.models import Course, Skill, Unit, User, UserLessonProgress
+from app.models import Course, Lesson, Skill, Unit, User, UserLessonProgress
 from app.schemas import (
     CourseSummaryOut,
     LearningPathOut,
@@ -120,11 +120,27 @@ def get_learning_path(db: Session, user: User) -> LearningPathOut:
 
 
 def is_lesson_unlocked(db: Session, user: User, lesson_id: int) -> bool:
-    """Return True only if the lesson exists in the user's path and is currently unlocked."""
-    path = get_learning_path(db, user)
-    for unit in path.units:
-        for skill in unit.skills:
-            for lesson in skill.lessons:
-                if lesson.id == lesson_id:
-                    return not lesson.is_locked
-    return False
+    """Return True only if lesson_id is in the active course and already completed or next in sequence."""
+    courses = list(db.scalars(select(Course).where(Course.is_active.is_(True)).order_by(Course.id)))
+    active_course = _select_active_course(courses, user.active_course_id)
+
+    ordered_lesson_ids = list(
+        db.scalars(
+            select(Lesson.id)
+            .join(Skill, Lesson.skill_id == Skill.id)
+            .join(Unit, Skill.unit_id == Unit.id)
+            .where(Unit.course_id == active_course.id)
+            .order_by(Unit.order_index, Skill.order_index, Lesson.lesson_number)
+        )
+    )
+    if lesson_id not in ordered_lesson_ids:
+        return False
+
+    completed_ids = set(
+        db.scalars(select(UserLessonProgress.lesson_id).where(UserLessonProgress.user_id == user.id))
+    )
+    if lesson_id in completed_ids:
+        return True
+
+    target_idx = ordered_lesson_ids.index(lesson_id)
+    return all(earlier_id in completed_ids for earlier_id in ordered_lesson_ids[:target_idx])
