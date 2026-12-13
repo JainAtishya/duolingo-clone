@@ -41,6 +41,7 @@ export function LeftSidebar() {
   const pathname = usePathname();
   const { user, activeCourse } = useUser();
   const [moreOpen, setMoreOpen] = useState(false);
+  const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
   const [logoutNoticeOpen, setLogoutNoticeOpen] = useState(false);
   const closeTimerRef = useRef<number | null>(null);
 
@@ -164,24 +165,99 @@ export function LeftSidebar() {
         </nav>
       </aside>
 
+      {/* Mobile More Popover Drawer (< md) matching desktop More menu */}
+      {mobileMoreOpen && (
+        <>
+          <div
+            className="fixed inset-0 z-40 bg-black/25 md:hidden"
+            onClick={() => setMobileMoreOpen(false)}
+          />
+          <div
+            role="dialog"
+            aria-label="More navigation options"
+            className="animate-duo-pop fixed right-3 bottom-[74px] z-50 w-[min(320px,calc(100vw-1.5rem))] rounded-2xl border-2 border-[#E5E5E5] bg-white p-2 shadow-xl dark:border-[#37464F] dark:bg-[#131F24] md:hidden"
+          >
+            <Link
+              href="/practice"
+              onClick={() => setMobileMoreOpen(false)}
+              className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-extrabold uppercase tracking-wider text-[#4B4B4B] hover:bg-[#F7F7F7] dark:text-[#F1F7FB] dark:hover:bg-[#1E2E35]"
+            >
+              <DuolingoTestBadgeIcon />
+              <span>DUOLINGO {activeCourseLabel} TEST</span>
+            </Link>
+
+            <div className="my-1.5 border-t border-[#E5E5E5] dark:border-[#37464F]" />
+
+            <Link
+              href="/settings"
+              onClick={() => setMobileMoreOpen(false)}
+              className="block rounded-xl px-3 py-2.5 text-xs font-extrabold uppercase tracking-wider text-[#4B4B4B] hover:bg-[#F7F7F7] dark:text-[#F1F7FB] dark:hover:bg-[#1E2E35]"
+            >
+              Settings
+            </Link>
+            <Link
+              href="/settings?tab=help"
+              onClick={() => setMobileMoreOpen(false)}
+              className="block rounded-xl px-3 py-2.5 text-xs font-extrabold uppercase tracking-wider text-[#4B4B4B] hover:bg-[#F7F7F7] dark:text-[#F1F7FB] dark:hover:bg-[#1E2E35]"
+            >
+              Help
+            </Link>
+            <button
+              type="button"
+              onClick={() => {
+                setMobileMoreOpen(false);
+                setLogoutNoticeOpen(true);
+              }}
+              className="w-full cursor-pointer rounded-xl px-3 py-2.5 text-left text-xs font-extrabold uppercase tracking-wider text-[#4B4B4B] hover:bg-[#F7F7F7] dark:text-[#F1F7FB] dark:hover:bg-[#1E2E35]"
+            >
+              Log Out
+            </button>
+          </div>
+        </>
+      )}
+
       {/* Mobile Bottom Tab Bar */}
       <nav
         aria-label="Mobile navigation"
-        className="fixed right-0 bottom-0 left-0 z-40 flex items-center justify-around border-t-2 border-[#E5E5E5] bg-white px-2 py-2 dark:border-[#37464F] dark:bg-[#131F24] md:hidden"
+        className="fixed right-0 bottom-0 left-0 z-50 flex items-center justify-around border-t-2 border-[#E5E5E5] bg-white px-2 py-2 dark:border-[#37464F] dark:bg-[#131F24] md:hidden"
       >
         {NAV_ITEMS.filter((item) => item.mobileVisible).map((item) => {
-          const active = isActive(item.href);
+          const active = item.isMore
+            ? mobileMoreOpen ||
+              isActive("/settings") ||
+              isActive("/practice") ||
+              isActive("/quests")
+            : isActive(item.href);
+
+          const tabClass = [
+            "flex flex-col items-center justify-center rounded-xl border-2 px-2 py-1.5 transition-colors sm:px-3",
+            active
+              ? "border-[#84D8FF] bg-[#DDF4FF] dark:border-[#1CB0F6] dark:bg-[#1B333E]"
+              : "border-transparent",
+          ].join(" ");
+
+          if (item.isMore) {
+            return (
+              <button
+                key={item.href}
+                type="button"
+                aria-label={item.label}
+                aria-expanded={mobileMoreOpen}
+                onClick={() => setMobileMoreOpen((open) => !open)}
+                className={`${tabClass} cursor-pointer`}
+              >
+                <SidebarNavIcon kind={item.iconKind} initial={initial} />
+              </button>
+            );
+          }
+
           return (
             <Link
               key={item.href}
               href={item.href}
               aria-label={item.label}
-              className={[
-                "flex flex-col items-center justify-center rounded-xl border-2 px-3 py-1.5 transition-colors",
-                active
-                  ? "border-[#84D8FF] bg-[#DDF4FF] dark:border-[#1CB0F6] dark:bg-[#1B333E]"
-                  : "border-transparent",
-              ].join(" ")}
+              onClick={() => setMobileMoreOpen(false)}
+              className={tabClass}
             >
               <SidebarNavIcon kind={item.iconKind} initial={initial} />
             </Link>

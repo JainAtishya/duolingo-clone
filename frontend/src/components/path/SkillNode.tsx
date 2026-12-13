@@ -6,7 +6,7 @@
  */
 
 import Link from "next/link";
-import { useState } from "react";
+import { type CSSProperties, useState } from "react";
 import {
   Check,
   Clock,
@@ -198,21 +198,30 @@ export function SkillNode({
       {/* Speech-bubble Popover Card matching frame 0:06 */}
       {isOpen && (
         <div
-          style={!isLocked ? { backgroundColor: unitColor } : undefined}
-          className={[
-            "animate-duo-pop relative z-20 mt-2 w-[300px] rounded-2xl p-5 text-left shadow-xl",
-            isLocked
-              ? "border-2 border-[#E5E5E5] bg-white text-[#3C3C3C] dark:border-[#37464F] dark:bg-[#1A2B32] dark:text-[#F1F7FB]"
-              : "text-white",
-          ].join(" ")}
+          style={{ "--popover-shift": `${-offsetX}px` } as CSSProperties}
+          className="relative z-20 mt-2 max-sm:[transform:translateX(var(--popover-shift))]"
         >
-          <span
+          <div
             style={!isLocked ? { backgroundColor: unitColor } : undefined}
             className={[
-              "absolute -top-2 left-1/2 h-4 w-4 -translate-x-1/2 rotate-45",
-              isLocked ? "border-t-2 border-l-2 border-[#E5E5E5] bg-white dark:border-[#37464F] dark:bg-[#1A2B32]" : "",
+              "animate-duo-pop relative w-[min(300px,calc(100vw-2rem))] rounded-2xl p-4 text-left shadow-xl sm:w-[300px] sm:p-5",
+              isLocked
+                ? "border-2 border-[#E5E5E5] bg-white text-[#3C3C3C] dark:border-[#37464F] dark:bg-[#1A2B32] dark:text-[#F1F7FB]"
+                : "text-white",
             ].join(" ")}
-          />
+          >
+            <span
+              style={
+                {
+                  ...(!isLocked ? { backgroundColor: unitColor } : {}),
+                  "--caret-offset": `${offsetX}px`,
+                } as CSSProperties
+              }
+              className={[
+                "absolute -top-2 left-1/2 h-4 w-4 -translate-x-1/2 rotate-45 max-sm:[left:calc(50%_+_var(--caret-offset))]",
+                isLocked ? "border-t-2 border-l-2 border-[#E5E5E5] bg-white dark:border-[#37464F] dark:bg-[#1A2B32]" : "",
+              ].join(" ")}
+            />
 
           <div className="flex items-center justify-between gap-2">
             <p className="text-lg font-black leading-tight">{skill.title}</p>
@@ -263,6 +272,7 @@ export function SkillNode({
               )}
             </>
           )}
+          </div>
         </div>
       )}
     </div>

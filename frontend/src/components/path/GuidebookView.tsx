@@ -80,10 +80,10 @@ export function GuidebookView({
         Back
       </button>
 
-      <div className="flex items-center gap-4 border-b-2 border-[#E5E5E5] pb-5 dark:border-[#37464F]">
+      <div className="flex items-center gap-3 border-b-2 border-[#E5E5E5] pb-5 dark:border-[#37464F] sm:gap-4">
         <DuoOwl mood="happy" size={86} className="shrink-0" />
-        <div>
-          <h1 className="text-2xl font-black text-[#3C3C3C] dark:text-[#F1F7FB]">
+        <div className="min-w-0 flex-1">
+          <h1 className="text-xl font-black text-[#3C3C3C] dark:text-[#F1F7FB] sm:text-2xl">
             Unit {unit.order_index} Guidebook
           </h1>
           <p className="mt-1 text-sm font-bold text-[#777777] dark:text-[#AFAFAF]">

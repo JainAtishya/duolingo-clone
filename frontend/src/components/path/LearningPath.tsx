@@ -118,7 +118,7 @@ export function LearningPath() {
     if (!pathData || guideUnit) return;
 
     const handleScroll = () => {
-      const triggerY = window.innerWidth >= 1024 ? 148 : 190;
+      const triggerY = window.innerWidth >= 1024 ? 148 : 196;
       let nextIdx = 0;
       unitSectionRefs.current.forEach((sectionEl, idx) => {
         if (sectionEl && sectionEl.getBoundingClientRect().top <= triggerY) {
@@ -201,20 +201,20 @@ export function LearningPath() {
   return (
     <div className="relative flex flex-col pb-12">
       {/* Single Dynamic Sticky Unit Header that morphs across units while scrolling */}
-      <div className="sticky top-[52px] z-20 -mx-2 -mt-2 bg-white/95 px-2 pt-2 pb-4 backdrop-blur-xs dark:bg-[#131F24]/95 lg:top-0 lg:-mt-6 lg:pt-6">
+      <div className="sticky top-[48px] z-20 -mx-2 -mt-2 bg-white px-2 pt-3 pb-4 dark:bg-[#131F24] sm:top-[56px] sm:bg-white/95 sm:pt-2 sm:backdrop-blur-xs sm:dark:bg-[#131F24]/95 lg:top-0 lg:-mt-6 lg:pt-6">
         <div
           style={{
             backgroundColor: activeUnit.color_hex,
             borderBottomColor: activeLipColor,
           }}
-          className="flex w-full items-center justify-between gap-4 rounded-2xl border-b-4 px-5 py-4 text-white shadow-sm transition-colors duration-300"
+          className="flex w-full items-center justify-between gap-2.5 rounded-2xl border-b-4 px-3.5 py-3 text-white shadow-sm transition-colors duration-300 sm:gap-4 sm:px-5 sm:py-4"
         >
-          <div className="min-w-0">
-            <p className="inline-flex items-center gap-1.5 text-sm font-black uppercase tracking-[0.06em] text-white/85">
-              <ArrowLeft className="h-4 w-4 stroke-[3]" />
-              <span>Section 1, Unit {activeUnit.order_index}</span>
+          <div className="min-w-0 flex-1">
+            <p className="inline-flex max-w-full items-center gap-1.5 text-[11px] font-black uppercase tracking-[0.06em] text-white/85 sm:text-sm">
+              <ArrowLeft className="h-3.5 w-3.5 shrink-0 stroke-[3] sm:h-4 sm:w-4" />
+              <span className="truncate">Section 1, Unit {activeUnit.order_index}</span>
             </p>
-            <h2 className="mt-0.5 truncate text-[22px] font-black leading-tight tracking-tight sm:text-[24px]">
+            <h2 className="mt-0.5 text-[18px] leading-snug font-black tracking-tight sm:truncate sm:text-[24px] sm:leading-tight">
               {activeUnit.title.replace(/^Unit \d+:\s*/, "")}
             </h2>
           </div>
@@ -222,7 +222,7 @@ export function LearningPath() {
           <button
             type="button"
             onClick={() => setGuideUnit(activeUnit)}
-            className="flex shrink-0 items-center gap-2 rounded-2xl border-2 border-black/15 border-b-4 bg-black/10 px-4 py-2.5 text-sm font-black uppercase tracking-wider text-white transition-all hover:bg-black/15 active:translate-y-[2px] active:border-b-2 cursor-pointer"
+            className="flex shrink-0 items-center gap-1.5 rounded-2xl border-2 border-black/15 border-b-4 bg-black/10 px-2.5 py-2 text-[11px] font-black uppercase tracking-wider text-white transition-all hover:bg-black/15 active:translate-y-[2px] active:border-b-2 sm:gap-2 sm:px-4 sm:py-2.5 sm:text-sm cursor-pointer"
           >
             <BookOpen className="h-4 w-4 stroke-[2.5]" />
             <span>Guidebook</span>
@@ -247,9 +247,9 @@ export function LearningPath() {
             >
               {unitIndex > 0 && (
                 <div className="mt-2 mb-6 flex w-full flex-col items-center gap-5">
-                  <div className="flex w-full items-center gap-4 text-center text-base font-extrabold text-[#AFAFAF]">
+                  <div className="flex w-full items-center gap-3 text-center text-sm font-extrabold text-[#AFAFAF] sm:gap-4 sm:text-base">
                     <div className="h-[2px] flex-1 bg-[#E5E5E5] dark:bg-[#37464F]" />
-                    <span>{unit.description}</span>
+                    <span className="min-w-0 max-w-full break-words">{unit.description}</span>
                     <div className="h-[2px] flex-1 bg-[#E5E5E5] dark:bg-[#37464F]" />
                   </div>
 
@@ -294,21 +294,28 @@ export function LearningPath() {
                       window.setTimeout(() => setOwlCheer(false), 1000);
                     }}
                     title="Tap Duo!"
-                    className="absolute top-28 right-6 hidden cursor-pointer sm:block md:right-14"
+                    className="absolute top-28 right-1 cursor-pointer sm:right-4 md:right-10 lg:right-3 xl:right-14"
                   >
-                    <DuoOwl mood={owlCheer ? "celebrate" : "spin"} size={116} />
+                    <DuoOwl
+                      mood={owlCheer ? "celebrate" : "spin"}
+                      size={116}
+                      className="h-[84px] w-[84px] sm:h-[116px] sm:w-[116px]"
+                    />
                   </button>
                 ) : (
                   <div
                     className={[
-                      "pointer-events-none absolute top-28 hidden opacity-95 sm:block",
-                      unitIndex % 2 === 1 ? "left-6 md:left-12" : "right-6 md:right-12",
+                      "pointer-events-none absolute top-28 opacity-95",
+                      unitIndex % 2 === 1
+                        ? "right-1 sm:right-auto sm:left-4 md:left-10 lg:left-3 xl:left-12"
+                        : "right-1 sm:right-4 md:right-10 lg:right-3 xl:right-12",
                     ].join(" ")}
                   >
                     <DuoOwl
                       mood={unitIndex % 2 === 1 ? "happy" : "super"}
                       spinLoop
                       size={94}
+                      className="h-[74px] w-[74px] sm:h-[94px] sm:w-[94px]"
                     />
                   </div>
                 )}
@@ -356,10 +363,12 @@ export function LearningPath() {
                           </button>
 
                           {openMilestoneKey === chestKey && (
-                            <div className="animate-duo-pop z-20 mt-2 w-[230px] rounded-2xl border-2 border-[#E5E5E5] bg-white p-3 text-center text-xs font-bold text-[#777777] shadow-lg dark:border-[#37464F] dark:bg-[#1A2B32] dark:text-[#AFAFAF]">
-                              {chestUnlocked
-                                ? `Milestone chest opened! Nice progress in ${skill.title}!`
-                                : `Complete ${skill.title} above to unlock this treasure chest!`}
+                            <div className="relative z-20 mt-2 max-sm:translate-x-[58px]">
+                              <div className="animate-duo-pop w-[min(230px,calc(100vw-2rem))] rounded-2xl border-2 border-[#E5E5E5] bg-white p-3 text-center text-xs font-bold text-[#777777] shadow-lg dark:border-[#37464F] dark:bg-[#1A2B32] dark:text-[#AFAFAF]">
+                                {chestUnlocked
+                                  ? `Milestone chest opened! Nice progress in ${skill.title}!`
+                                  : `Complete ${skill.title} above to unlock this treasure chest!`}
+                              </div>
                             </div>
                           )}
                         </div>
@@ -392,10 +401,12 @@ export function LearningPath() {
                   </button>
 
                   {openMilestoneKey === `trophy-${unit.id}` && (
-                    <div className="animate-duo-pop z-20 mt-2 w-[230px] rounded-2xl border-2 border-[#E5E5E5] bg-white p-3 text-center text-xs font-bold text-[#777777] shadow-lg dark:border-[#37464F] dark:bg-[#1A2B32] dark:text-[#AFAFAF]">
-                      {isUnitCompleted
-                        ? `Unit ${unit.order_index} mastered!`
-                        : `Complete all skills in Unit ${unit.order_index} to earn this trophy.`}
+                    <div className="relative z-20 mt-2 max-sm:-translate-x-[28px]">
+                      <div className="animate-duo-pop w-[min(230px,calc(100vw-2rem))] rounded-2xl border-2 border-[#E5E5E5] bg-white p-3 text-center text-xs font-bold text-[#777777] shadow-lg dark:border-[#37464F] dark:bg-[#1A2B32] dark:text-[#AFAFAF]">
+                        {isUnitCompleted
+                          ? `Unit ${unit.order_index} mastered!`
+                          : `Complete all skills in Unit ${unit.order_index} to earn this trophy.`}
+                      </div>
                     </div>
                   )}
                 </div>
@@ -405,7 +416,7 @@ export function LearningPath() {
         })}
 
         {/* Bottom Section 2 Teaser Card matching frame 0:45 */}
-        <section className="mt-4 rounded-2xl border-2 border-[#E5E5E5] bg-white px-6 py-7 text-center dark:border-[#37464F] dark:bg-[#1A2B32]">
+        <section className="mt-4 rounded-2xl border-2 border-[#E5E5E5] bg-white px-4 py-6 text-center dark:border-[#37464F] dark:bg-[#1A2B32] sm:px-6 sm:py-7">
           <span className="inline-block rounded-lg bg-[#E5E5E5] px-2.5 py-1 text-[11px] font-black uppercase tracking-wider text-[#777777] dark:bg-[#2A3B44] dark:text-[#AFAFAF]">
             Up Next
           </span>

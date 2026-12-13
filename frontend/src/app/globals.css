@@ -27,7 +27,14 @@
 
 /* Slightly elevated root scale (~17px on desktop) to match Duolingo Web's bold, airy typography. */
 html {
-  font-size: 16.5px;
+  font-size: 15.5px;
+  overflow-x: clip;
+}
+
+@media (min-width: 640px) {
+  html {
+    font-size: 16.5px;
+  }
 }
 
 @media (min-width: 768px) {

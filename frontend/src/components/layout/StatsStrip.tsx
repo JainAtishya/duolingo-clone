@@ -147,14 +147,14 @@ export function StatsStrip() {
       )}
 
       <div
-        className="relative z-40 flex items-center justify-between gap-2"
+        className="relative z-40 flex items-center justify-between gap-1 sm:gap-2"
         onMouseLeave={scheduleClosePopover}
       >
         <button
           type="button"
           onMouseEnter={() => openPopover("course")}
           onClick={() => setActivePopover((p) => (p === "course" ? null : "course"))}
-          className="flex items-center gap-1.5 rounded-xl px-2 py-1.5 transition-colors hover:bg-[#F7F7F7] dark:hover:bg-[#1E2E35] cursor-pointer"
+          className="flex items-center gap-1 rounded-xl px-1.5 py-1 transition-colors hover:bg-[#F7F7F7] dark:hover:bg-[#1E2E35] sm:gap-1.5 sm:px-2 sm:py-1.5 cursor-pointer"
           aria-label="Switch course"
         >
           <CourseFlag slug={activeCourse?.slug ?? "french"} />
@@ -165,10 +165,10 @@ export function StatsStrip() {
           type="button"
           onMouseEnter={() => openPopover("streak")}
           onClick={() => setActivePopover((p) => (p === "streak" ? null : "streak"))}
-          className="flex items-center gap-1.5 rounded-xl px-2 py-1 text-base font-extrabold text-[#FF9600] hover:bg-[#F7F7F7] dark:hover:bg-[#1E2E35] cursor-pointer"
+          className="flex items-center gap-1 rounded-xl px-1.5 py-1 text-sm font-extrabold text-[#FF9600] hover:bg-[#F7F7F7] dark:hover:bg-[#1E2E35] sm:gap-1.5 sm:px-2 sm:text-base cursor-pointer"
           title="Daily Streak"
         >
-          <Flame className="h-6 w-6 fill-[#FF9600] text-[#FF9600]" />
+          <Flame className="h-5 w-5 fill-[#FF9600] text-[#FF9600] sm:h-6 sm:w-6" />
           <span>{streakDays}</span>
         </button>
 
@@ -176,10 +176,10 @@ export function StatsStrip() {
           type="button"
           onMouseEnter={() => openPopover("gems")}
           onClick={() => setActivePopover((p) => (p === "gems" ? null : "gems"))}
-          className="flex items-center gap-1.5 rounded-xl px-2 py-1 text-base font-extrabold text-[#1CB0F6] hover:bg-[#F7F7F7] dark:hover:bg-[#1E2E35] cursor-pointer"
+          className="flex items-center gap-1 rounded-xl px-1.5 py-1 text-sm font-extrabold text-[#1CB0F6] hover:bg-[#F7F7F7] dark:hover:bg-[#1E2E35] sm:gap-1.5 sm:px-2 sm:text-base cursor-pointer"
           title="Gems"
         >
-          <Gem className="h-6 w-6 fill-[#1CB0F6] text-[#1899D6]" />
+          <Gem className="h-5 w-5 fill-[#1CB0F6] text-[#1899D6] sm:h-6 sm:w-6" />
           <span>{gems}</span>
         </button>
 
@@ -190,10 +190,10 @@ export function StatsStrip() {
             setActionMsg(null);
             setActivePopover((p) => (p === "hearts" ? null : "hearts"));
           }}
-          className="flex items-center gap-1.5 rounded-xl px-2 py-1 text-base font-extrabold text-[#FF4B4B] hover:bg-[#F7F7F7] dark:hover:bg-[#1E2E35] cursor-pointer"
+          className="flex items-center gap-1 rounded-xl px-1.5 py-1 text-sm font-extrabold text-[#FF4B4B] hover:bg-[#F7F7F7] dark:hover:bg-[#1E2E35] sm:gap-1.5 sm:px-2 sm:text-base cursor-pointer"
           title="Hearts"
         >
-          <Heart className="h-6 w-6 fill-[#FF4B4B] text-[#FF4B4B]" />
+          <Heart className="h-5 w-5 fill-[#FF4B4B] text-[#FF4B4B] sm:h-6 sm:w-6" />
           <span>{hearts}</span>
         </button>
 
@@ -245,7 +245,7 @@ export function StatsStrip() {
             onMouseEnter={keepPopoverOpen}
             className="animate-duo-pop absolute top-9 right-0 z-50 pt-2"
           >
-            <div className="w-[336px] max-w-[92vw] overflow-hidden rounded-2xl border-2 border-[#E5E5E5] bg-white shadow-xl dark:border-[#37464F] dark:bg-[#131F24]">
+            <div className="w-[336px] max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border-2 border-[#E5E5E5] bg-white shadow-xl dark:border-[#37464F] dark:bg-[#131F24]">
               <div className="bg-[#FF9600] p-4 text-white">
                 <div className="flex items-start justify-between gap-2">
                   <div>
@@ -342,7 +342,7 @@ export function StatsStrip() {
             onMouseEnter={keepPopoverOpen}
             className="animate-duo-pop absolute top-9 right-0 z-50 pt-2"
           >
-            <div className="w-72 rounded-2xl border-2 border-[#E5E5E5] bg-white p-4 shadow-xl dark:border-[#37464F] dark:bg-[#131F24]">
+            <div className="w-72 max-w-[calc(100vw-2rem)] rounded-2xl border-2 border-[#E5E5E5] bg-white p-4 shadow-xl dark:border-[#37464F] dark:bg-[#131F24]">
               <div className="flex items-center gap-3.5">
                 <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#DDF4FF] dark:bg-[#1B333E]">
                   <Gem className="h-7 w-7 fill-[#1CB0F6] text-[#1899D6]" />
@@ -370,7 +370,7 @@ export function StatsStrip() {
             onMouseEnter={keepPopoverOpen}
             className="animate-duo-pop absolute top-9 right-0 z-50 pt-2"
           >
-            <div className="w-[336px] max-w-[92vw] rounded-2xl border-2 border-[#E5E5E5] bg-white p-5 shadow-xl dark:border-[#37464F] dark:bg-[#131F24]">
+            <div className="w-[336px] max-w-[calc(100vw-2rem)] rounded-2xl border-2 border-[#E5E5E5] bg-white p-5 shadow-xl dark:border-[#37464F] dark:bg-[#131F24]">
               <h3 className="text-center text-base font-black text-[#3C3C3C] dark:text-[#F1F7FB]">
                 Hearts
               </h3>
