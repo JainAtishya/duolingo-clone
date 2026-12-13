@@ -4,21 +4,46 @@ A fullstack gamified language-learning web app inspired by Duolingo Web, built w
 
 It includes a complete **French** course (**6 units, 16 skills, 32 lessons, 160 exercises**) and a **German** starter course (**1 unit, 2 skills, 4 lessons, 20 exercises**) — `180` exercises total — backed by real database persistence for XP, hearts, gems, streaks, daily goals, weekly leaderboards, and tiered achievements.
 
+> **Live Demo**
+> - **Frontend (Vercel):** [https://duolingo-clone-blond-one.vercel.app](https://duolingo-clone-blond-one.vercel.app)
+> - **Backend API (Render):** [https://duolingo-clone-api-a1c9.onrender.com](https://duolingo-clone-api-a1c9.onrender.com)
+> - **Interactive Swagger Docs:** [https://duolingo-clone-api-a1c9.onrender.com/docs](https://duolingo-clone-api-a1c9.onrender.com/docs)
+> *(Note: If the Render free-tier instance has spun down between UptimeRobot checks, the first API request may take ~30–50 seconds to wake up.)*
+
 ---
 
 ## Table of Contents
 
-1. [Key Features](#key-features)
-2. [How Everything Connects](#how-everything-connects)
-3. [Project Structure](#project-structure)
-4. [Architecture, Clean Code & Design Decisions](#architecture-clean-code--design-decisions)
-5. [Tradeoffs to Keep in Mind](#tradeoffs-to-keep-in-mind)
-6. [Database Schema](#database-schema)
-7. [REST API Reference](#rest-api-reference)
-8. [Gamification & Progression Rules](#gamification--progression-rules)
-9. [Real vs. Mocked Features](#real-vs-mocked-features)
-10. [Local Setup & Running Tests](#local-setup--running-tests)
-11. [License](#license)
+1. [Live Demo & Assignment Coverage](#live-demo--assignment-coverage)
+2. [Key Features](#key-features)
+3. [How Everything Connects](#how-everything-connects)
+4. [Project Structure](#project-structure)
+5. [Architecture, Clean Code & Design Decisions](#architecture-clean-code--design-decisions)
+6. [Tradeoffs to Keep in Mind](#tradeoffs-to-keep-in-mind)
+7. [Database Schema](#database-schema)
+8. [REST API Reference](#rest-api-reference)
+9. [Gamification & Progression Rules](#gamification--progression-rules)
+10. [Real vs. Mocked Features & Assumptions](#real-vs-mocked-features--assumptions)
+11. [Production Deployment (Vercel + Render)](#production-deployment-vercel--render)
+12. [Local Setup & Running Tests](#local-setup--running-tests)
+13. [License](#license)
+
+---
+
+## Live Demo & Assignment Coverage
+
+| Category | Assignment Requirement | Status | Implementation Highlights |
+|---|---|---|---|
+| **Core** | **Learning Path / Skill Tree** | Implemented | Winding S-curve path, unit banners, derived locks (`path_service.py`), progress rings, crown badge, Streak/Gems/Hearts HUD (`StatsStrip`) + XP summary |
+| **Core** | **Lesson Player (`5` Exercise Types)** | Implemented | `multiple_choice`, `word_bank`, `match_pairs`, `fill_blank`, `type_answer`, progress & combo streak bars, mistake review loop, completion & campfire streak screens |
+| **Core** | **Gamification & Persistence** | Implemented | SQLite persistence for XP, gems, hearts (`30`-min lazy regen + `50` gem / `+1` practice refills), daily XP goal, calendar streaks + Streak Simulator, weekly leaderboard |
+| **Core** | **Seeded Content & Profile** | Implemented | Idempotent startup seeding (`seed.py`) with French (`160` exercises), German (`20` exercises), `@alex_learner` starter progress (`3` lessons, `65 XP`, `3`-day streak), `/profile` stats |
+| **Mocked** | **Allowed Placeholders** | Implemented | Single seeded learner auth, Super Duolingo, Streak Freeze, `Target Practice` / `Speak` / `Listen` / `Mistakes` / `Words` / `Stories`, social invites, mocked Settings sub-pages |
+| **Bonus** | **Exercise Audio (TTS + SFX)** | Implemented | Native `SpeechSynthesis` phrase playback + Web Audio chime SFX (`sound.ts`) |
+| **Bonus** | **Achievements / Badges** | Implemented | `5` dynamic tiered achievements (`Wildfire`, `Sage`, `Champion`, `Scholar`, `Sharpshooter`) via `GET /api/achievements` |
+| **Bonus** | **Real Seeded Leaderboard** | Implemented | Live SQL ranking across `@alex_learner` + `7` peer accounts with Promotion Zone & status picker |
+| **Bonus** | **Dark Mode & Responsive UI** | Implemented | Light/dark theme (`localStorage`), responsive mobile (`320px+`), tablet (`md`), and desktop (`lg+`) layouts |
+| **Bonus** | **Timed / "Legendary" Mode** | Placeholder | Shown cleanly as the `Target Practice` Super preview card/modal rather than a live timed quiz |
 
 ---
 
@@ -202,7 +227,7 @@ Every structural choice in this repository balances **clean code readability**, 
 5. **Responsive Mobile & Tablet Engineering (`320px` to Desktop)**
    - **Zero horizontal scroll (`min-w-0` + `overflow-x: clip`)**: Added `min-w-0` on `<main>` and its flex wrapper alongside `overflow-x: clip` on `html` and the app shell (preserving `position: sticky` while keeping `320px` viewports overflow-free).
    - **Counter-shifted S-curve popovers**: Staggered `SkillNode`, Chest, and Trophy popovers stay centered (`max-sm:` counter-offset + CSS variable caret offset) so nodes near screen edges (`-68px`) never clip off small phones.
-   - **Adaptive Chrome**: `md+` shows the sidebar/icon rail; `< md` switches to a fixed bottom tab bar with a `More` drawer and sticky top `StatsStrip`; modals clamp to `max-h-[90vh]` for short viewports.
+   - **Adaptive Chrome & Portal Modals**: `md+` shows the sidebar/icon rail; `< md` switches to a fixed bottom tab bar with a `More` drawer and sticky top `StatsStrip` (without `backdrop-blur` trap); `Modal.tsx` and `StreakModal.tsx` render via `createPortal(..., document.body)` at `z-[60]` with `max-h-[90vh]` so dialogs center above sticky headers and scroll cleanly on short screens.
 
 ---
 
@@ -274,7 +299,7 @@ Swagger docs are available locally at `http://127.0.0.1:8000/docs`.
 
 ---
 
-## Real vs. Mocked Features
+## Real vs. Mocked Features & Assumptions
 
 | Feature Area | Implementation Status |
 |---|---|
@@ -287,6 +312,39 @@ Swagger docs are available locally at `http://127.0.0.1:8000/docs`.
 | Account Auth (`@alex_learner`, `Log Out` notice) | **Simplified seeded demo account** |
 | Super Duolingo, Shop `Unlimited Hearts`, Shop `Streak Freeze` | **Mocked UI modals** |
 | Practice Cards (`Target Practice`, `Speak`, `Listen`, `Mistakes`, `Words`, `Stories`), `Find/Invite friends`, Monthly Quests | **Mocked UI cards with info modals** |
+
+### Assumptions Made
+- **Single Seeded Learner Session**: No sign-up/login gate blocks evaluators; API requests resolve `@alex_learner` (`user_id = 1`) cleanly via `dependencies.py:get_current_user`.
+- **UTC Calendar Boundaries**: Daily XP resets and streak rollovers compare UTC dates (`datetime.now(timezone.utc).date()`) consistently across server endpoints and tests.
+- **Exact CORS Origin Matching**: `CORS_ORIGINS` expects exact scheme + host URLs separated by commas **without trailing `/`** (e.g., `https://duolingo-clone-blond-one.vercel.app`).
+- **Ephemeral Free-Tier SQLite Resets**: Using default SQLite on Render's free Web Service persists learner data while the instance stays up (kept warm via UptimeRobot `/health`), and re-seeds cleanly via `seed_database()` whenever Render redeploys or restarts a fresh container.
+- **Browser-Native Speech & Audio**: Spoken phrases use Web `SpeechSynthesis` and feedback chimes use Web Audio API with no external media CDN or API keys; devices without TTS voices still run all exercises normally.
+
+---
+
+## Production Deployment (Vercel + Render)
+
+This repository deploys with **Render** hosting the FastAPI + SQLite backend (`Root Directory: backend`) and **Vercel** hosting the Next.js frontend (`Root Directory: frontend`).
+
+### 1. Backend on Render
+- **Service Type**: Web Service (`Python 3`)
+- **Root Directory**: `backend`
+- **Build Command**: `pip install -r requirements.txt`
+- **Start Command**: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
+- **Health Check Path**: `/health`
+- **Environment Variables**:
+  - `PYTHON_VERSION` = `3.12.10`
+  - `CORS_ORIGINS` = `http://localhost:3000,https://duolingo-clone-blond-one.vercel.app` *(no trailing `/`)*
+
+### 2. Frontend on Vercel
+- **Framework Preset**: `Next.js`
+- **Root Directory**: `frontend`
+- **Build Command / Output**: Default (`npm run build`)
+- **Environment Variable**:
+  - `NEXT_PUBLIC_API_URL` = `https://duolingo-clone-api-a1c9.onrender.com` *(no trailing `/`)*
+
+### 3. Keep-Warm Monitor (Optional)
+- **UptimeRobot (`HTTP(s)`)**: Ping `https://duolingo-clone-api-a1c9.onrender.com/health` every `5 minutes` so the Render container remains warm during evaluation.
 
 ---
 
