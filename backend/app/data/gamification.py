@@ -6,7 +6,7 @@ ACHIEVEMENTS_DATA: list[dict[str, str]] = [
     {
         "code": "streak_3",
         "title": "Wildfire",
-        "description": "Reach a 5 day streak",
+        "description": "Reach a 3 day streak",
         "icon_name": "flame",
     },
     {
@@ -24,13 +24,13 @@ ACHIEVEMENTS_DATA: list[dict[str, str]] = [
     {
         "code": "lessons_5",
         "title": "Scholar",
-        "description": "Complete 10 different lessons",
+        "description": "Complete 5 different lessons",
         "icon_name": "trophy",
     },
     {
         "code": "perfect_lesson",
         "title": "Sharpshooter",
-        "description": "Finish 3 lessons with 100% accuracy",
+        "description": "Finish a lesson with 100% accuracy",
         "icon_name": "target",
     },
 ]

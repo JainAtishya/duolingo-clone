@@ -7,7 +7,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from app import models
+from app import models  # noqa: F401 - register SQLAlchemy models before create_all()
 from app.config import settings
 from app.database import Base, SessionLocal, engine
 from app.exceptions import AppError
