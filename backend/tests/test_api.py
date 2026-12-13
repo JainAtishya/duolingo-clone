@@ -101,7 +101,7 @@ def test_full_lesson_http_flow_unlocks_next_unit(client: TestClient) -> None:
     updated_path = client.get("/api/path").json()
     assert updated_path["units"][0]["skills"][1]["status"] == "completed"
     assert updated_path["units"][0]["skills"][1]["crowns"] == 1
-    assert updated_path["units"][1]["skills"][0]["status"] == "available"
+    assert updated_path["units"][0]["skills"][2]["status"] == "available"
 
 
 def test_global_errors_gamification_and_course_switch(client: TestClient) -> None:

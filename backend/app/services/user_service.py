@@ -1,6 +1,6 @@
 """Learner profile assembly and account action use-cases."""
 
-from sqlalchemy import func, select
+from sqlalchemy import and_, func, or_, select
 from sqlalchemy.orm import Session
 
 from app.config import settings
@@ -33,6 +33,19 @@ def build_user_profile(db: Session, user: User) -> UserProfileOut:
         )
         or 0
     )
+    ahead_count = (
+        db.scalar(
+            select(func.count(User.id)).where(
+                or_(
+                    User.xp > user.xp,
+                    and_(User.xp == user.xp, User.id < user.id),
+                )
+            )
+        )
+        or 0
+    )
+    leaderboard_rank = ahead_count + 1
+    current_league = "Silver" if user.xp >= 300 else "Bronze"
 
     return UserProfileOut(
         id=user.id,
@@ -52,6 +65,9 @@ def build_user_profile(db: Session, user: User) -> UserProfileOut:
         daily_xp_today=get_effective_daily_xp(user),
         completed_lessons_count=completed_lessons_count,
         achievements_count=achievements_count,
+        joined_at=user.created_at,
+        current_league=current_league,
+        top_3_finishes=1 if leaderboard_rank <= 3 else 0,
     )
 
 

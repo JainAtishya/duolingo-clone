@@ -3,9 +3,49 @@
 from sqlalchemy import and_, func, or_, select
 from sqlalchemy.orm import Session
 
-from app.models import Achievement, User, UserAchievement
+from app.models import Achievement, User, UserAchievement, UserLessonProgress
 from app.schemas import AchievementOut, LeaderboardEntryOut, LeaderboardOut
 from app.services.streak_service import get_effective_streak
+
+_ACHIEVEMENT_TIERS: dict[str, list[tuple[int, str]]] = {
+    "streak_3": [
+        (3, "Reach a 3 day streak"),
+        (7, "Reach a 7 day streak"),
+        (14, "Reach a 14 day streak"),
+    ],
+    "xp_100": [
+        (100, "Earn 100 XP"),
+        (250, "Earn 250 XP"),
+        (500, "Earn 500 XP"),
+    ],
+    "first_lesson": [
+        (1, "Complete your very first lesson"),
+        (2, "Reach Top 3 in Bronze League"),
+    ],
+    "lessons_5": [
+        (5, "Complete 5 different lessons"),
+        (15, "Complete 15 different lessons"),
+        (30, "Complete 30 different lessons"),
+    ],
+    "perfect_lesson": [
+        (1, "Finish a lesson with 100% accuracy"),
+        (3, "Finish 3 lessons with 100% accuracy"),
+        (5, "Finish 5 lessons with 100% accuracy"),
+    ],
+}
+
+
+def _resolve_tier(code: str, metric: int, fallback_desc: str) -> tuple[int, int, int, str]:
+    tiers = _ACHIEVEMENT_TIERS.get(code)
+    if not tiers:
+        return 1, min(metric, 1), 1, fallback_desc
+
+    for idx, (target, desc) in enumerate(tiers, start=1):
+        if metric < target:
+            return idx, metric, target, desc
+
+    last_target, last_desc = tiers[-1]
+    return len(tiers), last_target, last_target, last_desc
 
 
 def get_leaderboard(db: Session, current_user: User, limit: int = 20) -> LeaderboardOut:
@@ -57,22 +97,67 @@ def get_leaderboard(db: Session, current_user: User, limit: int = 20) -> Leaderb
 
 
 def get_user_achievements(db: Session, user: User) -> list[AchievementOut]:
-    """Return every achievement with unlock status and timestamp for the active learner."""
+    """Return every achievement with live tier progress, level, and unlock status."""
     all_achievements = list(db.scalars(select(Achievement).order_by(Achievement.id)))
     unlocked_rows = list(
         db.scalars(select(UserAchievement).where(UserAchievement.user_id == user.id))
     )
     unlocked_at_by_id = {row.achievement_id: row.unlocked_at for row in unlocked_rows}
 
-    return [
-        AchievementOut(
-            id=ach.id,
-            code=ach.code,
-            title=ach.title,
-            description=ach.description,
-            icon_name=ach.icon_name,
-            unlocked=ach.id in unlocked_at_by_id,
-            unlocked_at=unlocked_at_by_id.get(ach.id),
+    completed_lessons = (
+        db.scalar(
+            select(func.count(UserLessonProgress.id)).where(UserLessonProgress.user_id == user.id)
         )
-        for ach in all_achievements
-    ]
+        or 0
+    )
+    perfect_lessons = (
+        db.scalar(
+            select(func.count(UserLessonProgress.id)).where(
+                UserLessonProgress.user_id == user.id,
+                UserLessonProgress.best_score == 100,
+            )
+        )
+        or 0
+    )
+    ahead_count = (
+        db.scalar(
+            select(func.count(User.id)).where(
+                or_(
+                    User.xp > user.xp,
+                    and_(User.xp == user.xp, User.id < user.id),
+                )
+            )
+        )
+        or 0
+    )
+    rank = ahead_count + 1
+    streak_metric = max(get_effective_streak(user), user.longest_streak)
+
+    metrics_by_code = {
+        "streak_3": streak_metric,
+        "xp_100": user.xp,
+        "first_lesson": 2 if rank <= 3 else (1 if completed_lessons >= 1 else 0),
+        "lessons_5": completed_lessons,
+        "perfect_lesson": perfect_lessons,
+    }
+
+    output: list[AchievementOut] = []
+    for ach in all_achievements:
+        metric = metrics_by_code.get(ach.code, 1 if ach.id in unlocked_at_by_id else 0)
+        level, progress, target, tier_desc = _resolve_tier(ach.code, metric, ach.description)
+        output.append(
+            AchievementOut(
+                id=ach.id,
+                code=ach.code,
+                title=ach.title,
+                description=tier_desc,
+                icon_name=ach.icon_name,
+                unlocked=ach.id in unlocked_at_by_id,
+                unlocked_at=unlocked_at_by_id.get(ach.id),
+                level=level,
+                progress=progress,
+                target=target,
+            )
+        )
+
+    return output

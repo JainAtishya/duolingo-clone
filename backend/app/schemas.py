@@ -30,6 +30,9 @@ class AchievementOut(BaseModel):
     icon_name: str
     unlocked: bool
     unlocked_at: datetime | None = None
+    level: int = 1
+    progress: int = 0
+    target: int = 1
 
 
 class UserProfileOut(BaseModel):
@@ -50,6 +53,9 @@ class UserProfileOut(BaseModel):
     daily_xp_today: int
     completed_lessons_count: int
     achievements_count: int
+    joined_at: datetime
+    current_league: str
+    top_3_finishes: int
 
 
 class DailyGoalUpdateRequest(BaseModel):

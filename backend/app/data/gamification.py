@@ -4,34 +4,34 @@ from typing import Any
 
 ACHIEVEMENTS_DATA: list[dict[str, str]] = [
     {
-        "code": "first_lesson",
-        "title": "First Steps",
-        "description": "Complete your very first lesson.",
-        "icon_name": "star",
-    },
-    {
-        "code": "perfect_lesson",
-        "title": "Perfectionist",
-        "description": "Finish a lesson with 100% accuracy.",
-        "icon_name": "crown",
-    },
-    {
         "code": "streak_3",
         "title": "Wildfire",
-        "description": "Maintain a 3-day learning streak.",
+        "description": "Reach a 3 day streak",
         "icon_name": "flame",
     },
     {
         "code": "xp_100",
-        "title": "XP Sprinter",
-        "description": "Earn at least 100 total XP.",
+        "title": "Sage",
+        "description": "Earn 100 XP",
         "icon_name": "zap",
+    },
+    {
+        "code": "first_lesson",
+        "title": "Champion",
+        "description": "Complete your very first lesson",
+        "icon_name": "shield",
     },
     {
         "code": "lessons_5",
         "title": "Scholar",
-        "description": "Complete 5 different lessons.",
+        "description": "Complete 5 different lessons",
         "icon_name": "trophy",
+    },
+    {
+        "code": "perfect_lesson",
+        "title": "Sharpshooter",
+        "description": "Finish a lesson with 100% accuracy",
+        "icon_name": "target",
     },
 ]
 
