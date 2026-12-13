@@ -7,7 +7,8 @@
 
 import type { ReactNode } from "react";
 import { LeftSidebar } from "@/components/layout/LeftSidebar";
-import { RightPanel, StatsStrip } from "@/components/layout/RightPanel";
+import { RightPanel } from "@/components/layout/RightPanel";
+import { StatsStrip } from "@/components/layout/StatsStrip";
 
 export default function MainLayout({ children }: { children: ReactNode }) {
   return (
