@@ -15,6 +15,10 @@ venv/
 frontend/.next/
 frontend/out/
 frontend/next-env.d.ts
+*.tsbuildinfo
+frontend/.vercel/
+frontend/coverage/
+frontend/AGENTS.md
 npm-debug.log*
 yarn-error.log*
 pnpm-debug.log*
