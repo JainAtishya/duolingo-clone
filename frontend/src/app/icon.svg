@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <!-- Bright Duolingo green rounded-square app icon backdrop -->
+  <rect width="64" height="64" rx="16" fill="#58CC02" />
+  <path
+    d="M16 14C19 9 24 12 27 15C30 14 34 14 37 15C40 12 45 9 48 14C50 17 50 22 49 25H15C14 22 14 17 16 14Z"
+    fill="#79E01B"
+  />
+  <!-- Expressive lighter-green eye masks -->
+  <circle cx="22" cy="31" r="13.5" fill="#89E219" />
+  <circle cx="42" cy="31" r="13.5" fill="#89E219" />
+  <!-- Large white owl eyes -->
+  <ellipse cx="22" cy="31" rx="9.5" ry="10.5" fill="#FFFFFF" />
+  <ellipse cx="42" cy="31" rx="9.5" ry="10.5" fill="#FFFFFF" />
+  <!-- Bold pupils + catchlights legible at 16px tab size -->
+  <circle cx="23.5" cy="31.5" r="5" fill="#1F2937" />
+  <circle cx="40.5" cy="31.5" r="5" fill="#1F2937" />
+  <circle cx="21.5" cy="28.5" r="2" fill="#FFFFFF" />
+  <circle cx="38.5" cy="28.5" r="2" fill="#FFFFFF" />
+  <!-- Golden-orange curved beak -->
+  <path
+    d="M27.5 39.5C27.5 37.3 29.5 35.8 32 35.8C34.5 35.8 36.5 37.3 36.5 39.5C36.5 42.5 34.4 47.5 32 47.5C29.6 47.5 27.5 42.5 27.5 39.5Z"
+    fill="#FF9600"
+  />
+  <path
+    d="M28.8 39.2C29.6 37.6 30.8 37 32 37C33.2 37 34.4 37.6 35.2 39.2C34 40.3 33 40.8 32 40.8C31 40.8 30 40.3 28.8 39.2Z"
+    fill="#FFC800"
+  />
+</svg>
